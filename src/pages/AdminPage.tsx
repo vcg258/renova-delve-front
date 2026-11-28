@@ -8,6 +8,7 @@ import { errorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { AdminStats, MemberSummary, PageResponse } from '../api/types';
 import Dialog from '../components/Dialog';
+import AdminAnalytics from '../components/AdminAnalytics';
 
 const STATUS_LABEL: Record<string, string> = {
   ACTIVE: '정상', SUSPENDED: '정지', WITHDRAWN: '탈퇴',
@@ -130,7 +131,7 @@ export default function AdminPage() {
       {/* ===== 통계 ===== */}
       {stats && (
         <section className="setup-section">
-          <h3>현황</h3>
+          <h3>회원 현황</h3>
           <div className="stat-grid">
             <StatCard label="전체 회원" value={stats.totalMembers} sub={`최근 7일 +${stats.newMembersLast7Days}`} />
             <StatCard label="정상" value={stats.activeMembers} tone="ok" />
@@ -141,13 +142,11 @@ export default function AdminPage() {
             <StatCard label="클리어" value={stats.clearedGames} tone="gold" />
           </div>
 
-          <div className="difficulty-bar">
-            {Object.entries(stats.gamesByDifficulty).map(([difficulty, count]) => (
-              <span key={difficulty} className="chip">{difficulty} {count}</span>
-            ))}
-          </div>
         </section>
       )}
+
+      {/* ===== 이용 통계: 추이, 원정 현황, 아이템 선택률, 살펴볼 행동 ===== */}
+      <AdminAnalytics />
 
       {/* ===== ETL ===== */}
       <section className="setup-section">
