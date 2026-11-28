@@ -7,6 +7,7 @@ import {
 import { errorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { AdminStats, MemberSummary, PageResponse } from '../api/types';
+import Dialog from '../components/Dialog';
 
 const STATUS_LABEL: Record<string, string> = {
   ACTIVE: '정상', SUSPENDED: '정지', WITHDRAWN: '탈퇴',
@@ -23,6 +24,9 @@ export default function AdminPage() {
   const [pageNum, setPageNum] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // 실패와 할 수 없는 행동은 화면 가운데 창으로 알린다 (위쪽 토스트는 성공 안내만)
+  const [notice, setNotice] = useState<{ title: string; body: string } | null>(null);
+  const fail = (err: unknown) => setNotice({ title: '처리하지 못했습니다', body: errorMessage(err) });
 
   const notify = (text: string) => {
     setToast(text);
@@ -34,12 +38,12 @@ export default function AdminPage() {
       setPage(await fetchMembers({ keyword, status: statusFilter, page: nextPage, size: 15 }));
       setPageNum(nextPage);
     } catch (err) {
-      notify(errorMessage(err));
+      fail(err);
     }
   }, [keyword, statusFilter, pageNum]);
 
   useEffect(() => {
-    fetchAdminStats().then(setStats).catch((err) => notify(errorMessage(err)));
+    fetchAdminStats().then(setStats).catch(fail);
     loadMembers(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -52,13 +56,21 @@ export default function AdminPage() {
       await loadMembers();
       setStats(await fetchAdminStats());
     } catch (err) {
-      notify(errorMessage(err));
+      fail(err);
     } finally {
       setBusy(false);
     }
   };
 
   const suspend = (m: MemberSummary) => {
+    // 서버도 거부하지만, 요청을 보내기 전에 이유를 먼저 알려 준다
+    if (m.role === 'ADMIN') {
+      setNotice({
+        title: '관리자 계정은 정지할 수 없습니다',
+        body: `'${m.nickname}'은(는) 관리자입니다. 정지하려면 먼저 '권한 회수'로 일반 회원으로 바꾼 뒤 정지하세요.`,
+      });
+      return;
+    }
     const reason = prompt(`'${m.nickname}' 계정을 정지합니다.\n사유를 입력하세요:`, '운영 정책 위반');
     if (reason === null) return;
     act(async () => {
@@ -102,7 +114,18 @@ export default function AdminPage() {
         <span className="dim small">{member?.nickname}</span>
       </header>
 
-      {toast && <div className="admin-toast">{toast}</div>}
+      {toast && <div className="admin-toast" role="status">{toast}</div>}
+      {notice && (
+        <Dialog label={notice.title} alert className="confirm" onClose={() => setNotice(null)}>
+          <div className="swap-panel narrow">
+            <h3>{notice.title}</h3>
+            <p className="confirm-body">{notice.body}</p>
+            <div className="shop-actions">
+              <button className="primary" autoFocus onClick={() => setNotice(null)}>확인</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
 
       {/* ===== 통계 ===== */}
       {stats && (
@@ -192,7 +215,9 @@ export default function AdminPage() {
                       ) : (
                         <>
                           {m.status === 'ACTIVE'
-                            ? <button className="mini danger" disabled={busy} onClick={() => suspend(m)}>정지</button>
+                            ? <button className={`mini ${m.role === 'ADMIN' ? 'blocked' : 'danger'}`} disabled={busy}
+                                title={m.role === 'ADMIN' ? '관리자는 권한을 회수한 뒤에 정지할 수 있습니다' : undefined}
+                                onClick={() => suspend(m)}>정지</button>
                             : <button className="mini" disabled={busy} onClick={() => unsuspend(m)}>해제</button>}
                           <button className="mini" disabled={busy} onClick={() => toggleRole(m)}>
                             {m.role === 'ADMIN' ? '권한 회수' : '관리자 지정'}

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { GuideProvider } from './context/GuideContext';
 import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
 import SetupPage from './pages/SetupPage';
@@ -38,6 +39,7 @@ export default function App() {
     <ErrorBoundary>
       <AtmosphereFX />
       <AuthProvider>
+        <GuideProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
@@ -59,6 +61,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+        </GuideProvider>
       </AuthProvider>
     </ErrorBoundary>
   );
