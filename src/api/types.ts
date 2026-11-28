@@ -39,6 +39,7 @@ export interface MemberInfo {
   createdAt: string;
   collectionCount: number;
   bestScore: number;
+  tutorialSeen?: boolean;  // 기본 안내를 봤는지 (false면 첫 원정에서 띄운다, 예전 서버면 없음)
 }
 
 export interface MemberSummary {
@@ -417,6 +418,9 @@ export interface KingdomInfo {
   abyss: number;
   human: number;
   players: number;
+  windowDays?: number;     // 집계 기간 (일)
+  dominantShare?: number;  // 정세를 쥐는 최소 비율 (%)
+  leadMargin?: number;     // 2위와의 차이 (%p)
 }
 
 /** 레노바 연대기의 한 장 (GET /game/chronicle) */

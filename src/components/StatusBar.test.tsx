@@ -117,4 +117,10 @@ describe('StatusBar 왕국의 정세', () => {
     expect(html).toContain('넓어지는 문');
     expect(html).toContain('적 공격력 +10%, 전투 골드 +20%');
   });
+
+  it('점수는 원정 중에 RP(Ranking Point)로 표시하고 말풍선으로 설명한다', () => {
+    const html = renderToStaticMarkup(<StatusBar status={status()} />);
+    expect(html).toContain('RP</span> 120');
+    expect(html).toContain('랭킹 포인트(Ranking Point)');
+  });
 });

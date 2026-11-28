@@ -20,6 +20,9 @@ import Px from '../components/Px';
 import HoverTip from '../components/HoverTip';
 import Dialog from '../components/Dialog';
 import InventoryDialog from '../components/InventoryDialog';
+import TutorialDialog from '../components/TutorialDialog';
+import { useAuth } from '../context/AuthContext';
+import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
 import { allSkillsCooling, dropBlockReason } from '../utils/skills';
 import { compareTrend, equipmentCompare, groupConsumables } from '../utils/inventory';
@@ -117,6 +120,19 @@ export default function GamePage() {
   // 스킬 정리 창 / 되돌릴 수 없는 행동(도망, 원정 포기, 스킬 버리기)의 확인 창
   const [managingSkills, setManagingSkills] = useState(false);
   const [viewingInventory, setViewingInventory] = useState(false);
+  // 기본 안내: 계정마다 처음 한 번 자동으로 띄우고, 이후에는 원정 메뉴에서 다시 연다
+  const { member, setMember } = useAuth();
+  const [viewingTutorial, setViewingTutorial] = useState(false);
+  useEffect(() => {
+    if (member && member.tutorialSeen === false) setViewingTutorial(true);
+  }, [member?.memberId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeTutorial = () => {
+    setViewingTutorial(false);
+    if (member && member.tutorialSeen === false) {
+      // 기록에 실패해도 원정은 그대로 진행한다 (다음 원정에서 한 번 더 뜰 뿐이다)
+      markTutorialSeen().then(() => setMember({ ...member, tutorialSeen: true })).catch(() => {});
+    }
+  };
   const [confirming, setConfirming] = useState<ConfirmRequest | null>(null);
 
   // 배경 장면: 스테이지 깊이 / 가호 세력 / 보스전 / 모닥불에 따라 달라진다
@@ -780,6 +796,9 @@ export default function GamePage() {
           <button className="ghost" onClick={() => setViewingInventory(true)}>
             <Px s="pouch" /> 인벤토리
           </button>
+          <button className="ghost" onClick={() => setViewingTutorial(true)}>
+            <Px s="candle" /> 게임 안내
+          </button>
           <button className="ghost" disabled={busy || phase === 'BATTLE' || phase === 'ENCOUNTER'}
             title={phase === 'BATTLE' || phase === 'ENCOUNTER' ? '전투나 조우 중에는 스킬을 정리할 수 없다' : undefined}
             onClick={() => setManagingSkills(true)}>
@@ -812,6 +831,9 @@ export default function GamePage() {
 
       {/* ===== 인벤토리: 착용 장비, 스킬, 유물, 소모품 ===== */}
       {viewingInventory && <InventoryDialog status={status} onClose={() => setViewingInventory(false)} />}
+
+      {/* ===== 기본 안내 (전투, 자원, 조우) ===== */}
+      {viewingTutorial && <TutorialDialog onClose={closeTutorial} />}
 
       {/* ===== 스킬 정리: 원하는 스킬을 버린다 ===== */}
       {managingSkills && (
