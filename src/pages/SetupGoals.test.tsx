@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SetupGoals, nextDifficulty } from './SetupPage';
+import { SetupGoals, SetupSummary, nextDifficulty } from './SetupPage';
 import type { SetupOptions } from '../api/types';
 
 const options = (overrides: Partial<SetupOptions> = {}): SetupOptions => ({
@@ -32,5 +32,31 @@ describe('원정 준비의 다음 목표', () => {
     expect(html).toContain('보통 클리어. 다음은 어려움');
     expect(html).not.toContain('잠긴');
     expect(html).not.toContain('늘어난다');
+  });
+});
+
+describe('원정 준비의 아래 요약', () => {
+  const opts = options({
+    weapons: [{ weaponId: 1, name: '낡은 검', type: 'SWORD', atkBonus: 2, specialEffect: 0, scoreCost: 0, description: '' }],
+    skills: [{ skillId: 7, name: '헬파이어', target: 'EnemyAll', attackCount: 1, coefficient: 1.2, cost: 300, cooldown: 3,
+      statusEffect: 2, effectStack: 1, description: '', basic: false }],
+    pacts: [{ code: 'NO_SHOP', title: '상인 없는 길', description: '', scoreBonusPercent: 15 }],
+  });
+
+  it('쓴 포인트와 남은 포인트, 고른 것의 이름을 모두 보여 준다', () => {
+    const html = renderToStaticMarkup(<SetupSummary options={opts} used={300} difficulty="NORMAL" weaponId={1}
+      armorId={null} helmetId={null} skillIds={[7]} relicIds={[]} pacts={['NO_SHOP']} />);
+    expect(html).toContain('300 / 500pt');
+    expect(html).toContain('남은 200pt');
+    expect(html).toContain('<li>보통</li>');
+    expect(html).toContain('<li>낡은 검</li>');
+    expect(html).toContain('<li>헬파이어</li>');
+    expect(html).toContain('서약: 상인 없는 길');
+  });
+
+  it('예산을 넘으면 넘은 만큼 알린다', () => {
+    const html = renderToStaticMarkup(<SetupSummary options={opts} used={650} difficulty="EASY" weaponId={null}
+      armorId={null} helmetId={null} skillIds={[]} relicIds={[]} pacts={[]} />);
+    expect(html).toContain('150pt 초과');
   });
 });
