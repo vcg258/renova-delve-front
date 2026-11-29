@@ -29,4 +29,12 @@ describe('왕국의 저울', () => {
     const html = renderToStaticMarkup(<KingdomScale kingdom={kingdom({ state: 'BALANCE', effects: [] })} />);
     expect(html).toContain('효과 없음');
   });
+
+  it('저울이 움직이는 규칙을 서버가 준 수치로 설명한다', () => {
+    const html = renderToStaticMarkup(<KingdomScale kingdom={kingdom({ windowDays: 7, dominantShare: 45, leadMargin: 12 })} />);
+    expect(html).toContain('저울은 어떻게 움직이나');
+    expect(html).toContain('지난 7일');
+    expect(html).toContain('45% 이상');
+    expect(html).toContain('12%p 이상');
+  });
 });

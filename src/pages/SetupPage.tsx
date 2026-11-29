@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { getKingdom, getSetupOptions, getWraith, newGame } from '../api/game';
 import { errorMessage } from '../api/client';
 import type { Difficulty, KingdomInfo, SetupOptions, WraithInfo } from '../api/types';
+import GuideChat from '../components/GuideChat';
 import KingdomScale from '../components/KingdomScale';
-import PixelSprite from '../components/PixelSprite';
+import PixelSprite, { type SpriteKey } from '../components/PixelSprite';
 import Px from '../components/Px';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
 import { rarityClass } from '../utils/rarity';
+import { ARMOR_KINDS, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup } from '../utils/setupSort';
 
 const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
   { value: 'EASY', label: '쉬움', desc: '보상 0.7배, 랭킹에 오르지 않음' },
@@ -73,6 +75,61 @@ function OptionCard({ block, selected, className = '', title, onClick, children 
       {children}
       <Blocked reason={block} />
     </button>
+  );
+}
+
+/**
+ * 아직 얻지 못한 희귀·영웅 항목. 도감의 빈칸처럼 실루엣과 ???만 보여 준다.
+ * 서버도 이름·능력치·비용을 보내지 않고 종류와 등급만 보낸다.
+ */
+export function LockedCard({ className, sprite }: { className: string; sprite: SpriteKey }) {
+  return (
+    <div className={`option-card static codex-unknown ${className}`} aria-label="아직 얻지 못한 항목">
+      <span className="option-name with-sprite"><span className="codex-silhouette"><PixelSprite sprite={sprite} size={32} /></span> ???</span>
+      <Blocked reason={LOCKED_REASON} />
+    </div>
+  );
+}
+
+/** 아래에 붙어 따라오는 요약: 포인트와 지금 고른 것. 스크롤 중에도 무엇을 골랐는지 보이게 한다 */
+export function SetupSummary({ options, used, difficulty, weaponId, armorId, helmetId, skillIds, relicIds, pacts }: {
+  options: SetupOptions; used: number; difficulty: Difficulty; weaponId: number | null; armorId: number | null;
+  helmetId: number | null; skillIds: number[]; relicIds: number[]; pacts: string[];
+}) {
+  const over = used > options.budget;
+  const picked = [
+    DIFFICULTIES.find((d) => d.value === difficulty)?.label ?? difficulty,
+    options.weapons.find((w) => w.weaponId === weaponId)?.name,
+    options.armors.find((a) => a.armorId === armorId)?.name,
+    options.helmets.find((h) => h.helmetId === helmetId)?.name,
+    ...options.skills.filter((s) => skillIds.includes(s.skillId)).map((s) => s.name),
+    ...options.relics.filter((r) => relicIds.includes(r.relicId)).map((r) => r.name),
+    ...(options.pacts ?? []).filter((p) => pacts.includes(p.code)).map((p) => `서약: ${p.title}`),
+  ].filter((x): x is string => !!x);
+  return (
+    <div className="setup-summary" aria-live="polite">
+      <span className={`setup-summary-points ${over ? 'over' : ''}`}>
+        {used} / {options.budget}pt
+        <span className="dim">{over ? ` ${used - options.budget}pt 초과` : ` 남은 ${options.budget - used}pt`}</span>
+      </span>
+      <ul className="setup-summary-picks">
+        {picked.map((name, i) => <li key={`${name}-${i}`}>{name}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+/** 종류별 묶음. 묶음마다 작은 제목을 달고 카드는 등급순으로 놓는다 */
+function KindGroups<T>({ groups, render }: { groups: KindGroup<T>[]; render: (item: T) => ReactNode }) {
+  return (
+    <>
+      {groups.map((g) => (
+        <div key={g.kind} className="option-group">
+          <h4 className="option-group-title">{g.label}</h4>
+          <div className="option-row">{g.items.map(render)}</div>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -150,6 +207,8 @@ export default function SetupPage() {
   const addBlock = (cost: number, selected: boolean) =>
     !selected && cost > remaining ? `${cost - remaining}pt 부족` : null;
   const isLocked = (ids: number[] | undefined, id: number) => ids?.includes(id) ?? false;
+  // 같은 등급 안에서 잠긴 칸은 고를 수 있는 것 뒤로 (잠긴 칸은 비용을 받지 않는다)
+  const lockedLast = (ids: number[] | undefined, id: number, cost: number) => (isLocked(ids, id) ? Number.MAX_SAFE_INTEGER : cost);
   const skillBlock = (cost: number, selected: boolean) =>
     options && !selected && skillIds.length >= options.maxSkillPicks ? `스킬은 ${options.maxSkillPicks}개까지` : addBlock(cost, selected);
 
@@ -218,77 +277,82 @@ export default function SetupPage() {
 
       <section className="setup-section">
         <h3>무기</h3>
-        <div className="option-row">
-          {options.weapons.map((w) => (
+        <KindGroups groups={groupByKind(options.weapons, (w) => w.type, WEAPON_KINDS, (w) => w.rarity,
+          (w) => lockedLast(options.locked?.weapons, w.weaponId, w.scoreCost), (w) => w.name)} render={(w) => isLocked(options.locked?.weapons, w.weaponId) ? (
+            <LockedCard key={w.weaponId} className={rarityClass(w.rarity)} sprite={weaponSprite(w.type)} />
+          ) : (
             <OptionCard key={w.weaponId} className={rarityClass(w.rarity)}
               selected={weaponId === w.weaponId}
-              block={isLocked(options.locked?.weapons, w.weaponId) ? LOCKED_REASON : swapBlock(w.scoreCost, weaponCost, weaponId === w.weaponId)}
+              block={swapBlock(w.scoreCost, weaponCost, weaponId === w.weaponId)}
               onClick={() => setWeaponId(w.weaponId)} title={w.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={weaponSprite(w.type, w.name)} size={32} /> {w.name}</span>
               <span className="option-desc"><span><Px s="sword" /> 공격 +{w.atkBonus}</span><span className="option-cost">{w.scoreCost}pt</span></span>
             </OptionCard>
-          ))}
-        </div>
+        )} />
       </section>
 
       <section className="setup-section">
         <h3>갑옷</h3>
-        <div className="option-row">
-          {options.armors.map((a) => (
+        <KindGroups groups={groupByKind(options.armors, (a) => a.type, ARMOR_KINDS, (a) => a.rarity,
+          (a) => lockedLast(options.locked?.armors, a.armorId, a.scoreCost), (a) => a.name)} render={(a) => isLocked(options.locked?.armors, a.armorId) ? (
+            <LockedCard key={a.armorId} className={rarityClass(a.rarity)} sprite={armorSprite(a.type)} />
+          ) : (
             <OptionCard key={a.armorId} className={rarityClass(a.rarity)}
               selected={armorId === a.armorId}
-              block={isLocked(options.locked?.armors, a.armorId) ? LOCKED_REASON : swapBlock(a.scoreCost, armorCost, armorId === a.armorId)}
+              block={swapBlock(a.scoreCost, armorCost, armorId === a.armorId)}
               onClick={() => setArmorId(a.armorId)} title={a.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={armorSprite(a.type)} size={32} /> {a.name}</span>
               <span className="option-desc"><span><Px s="crest:steel" /> 방어 +{a.defBonus}</span><span className="option-cost">{a.scoreCost}pt</span></span>
             </OptionCard>
-          ))}
-        </div>
+        )} />
       </section>
 
       <section className="setup-section">
         <h3>투구</h3>
-        <div className="option-row">
-          {options.helmets.map((h) => (
+        <KindGroups groups={groupByKind(options.helmets, (h) => h.type, HELMET_KINDS, (h) => h.rarity,
+          (h) => lockedLast(options.locked?.helmets, h.helmetId, h.scoreCost), (h) => h.name)} render={(h) => isLocked(options.locked?.helmets, h.helmetId) ? (
+            <LockedCard key={h.helmetId} className={rarityClass(h.rarity)} sprite={helmetSprite(h.type)} />
+          ) : (
             <OptionCard key={h.helmetId} className={rarityClass(h.rarity)}
               selected={helmetId === h.helmetId}
-              block={isLocked(options.locked?.helmets, h.helmetId) ? LOCKED_REASON : swapBlock(h.scoreCost, helmetCost, helmetId === h.helmetId)}
+              block={swapBlock(h.scoreCost, helmetCost, helmetId === h.helmetId)}
               onClick={() => setHelmetId(h.helmetId)} title={h.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={helmetSprite(h.type)} size={32} /> {h.name}</span>
               <span className="option-desc"><span><Px s="heart" /> 체력 +{h.hpBonus}</span><span className="option-cost">{h.scoreCost}pt</span></span>
             </OptionCard>
-          ))}
-        </div>
+        )} />
       </section>
 
       <section className="setup-section">
         <h3>스킬 <span className="dim small">{basicSkillNote}</span></h3>
-        <div className="option-row">
-          {options.skills.filter((s) => !isBasicSkill(s)).map((s) => (
+        <KindGroups groups={groupByKind(options.skills.filter((s) => !isBasicSkill(s)), skillKind, SKILL_KINDS, (s) => s.rarity,
+          (s) => lockedLast(options.locked?.skills, s.skillId, s.cost), (s) => s.name)} render={(s) => isLocked(options.locked?.skills, s.skillId) ? (
+            <LockedCard key={s.skillId} className={rarityClass(s.rarity)} sprite={skillSprite(s)} />
+          ) : (
             <OptionCard key={s.skillId} className={rarityClass(s.rarity)}
               selected={skillIds.includes(s.skillId)}
-              block={isLocked(options.locked?.skills, s.skillId) ? LOCKED_REASON : skillBlock(s.cost, skillIds.includes(s.skillId))}
+              block={skillBlock(s.cost, skillIds.includes(s.skillId))}
               onClick={() => toggleSkill(s.skillId)} title={s.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={skillSprite(s)} size={32} /> {s.name}</span>
               <span className="option-desc"><span>계수 x{s.coefficient}, 쿨타임 {s.cooldown}</span><span className="option-cost">{s.cost}pt</span></span>
             </OptionCard>
-          ))}
-        </div>
+        )} />
       </section>
 
       <section className="setup-section">
         <h3>유물</h3>
-        <div className="option-row">
-          {options.relics.map((r) => (
+        <KindGroups groups={groupByKind(options.relics, (r) => r.rarity, RELIC_KINDS, (r) => r.rarity,
+          (r) => lockedLast(options.locked?.relics, r.relicId, r.scoreCost), (r) => r.name)} render={(r) => isLocked(options.locked?.relics, r.relicId) ? (
+            <LockedCard key={r.relicId} className={rarityClass(r.rarity)} sprite={relicSprite('')} />
+          ) : (
             <OptionCard key={r.relicId} className={rarityClass(r.rarity)}
               selected={relicIds.includes(r.relicId)}
-              block={isLocked(options.locked?.relics, r.relicId) ? LOCKED_REASON : addBlock(r.scoreCost, relicIds.includes(r.relicId))}
+              block={addBlock(r.scoreCost, relicIds.includes(r.relicId))}
               onClick={() => toggleRelic(r.relicId)} title={r.effectDesc}>
               <span className="option-name with-sprite"><PixelSprite sprite={relicSprite(r.name)} size={32} /> {r.name}</span>
               <span className="option-desc"><span>{r.effectDesc}</span><span className="option-cost">{r.scoreCost}pt</span></span>
             </OptionCard>
-          ))}
-        </div>
+        )} />
       </section>
 
       <section className="setup-section">
@@ -319,10 +383,13 @@ export default function SetupPage() {
       )}
 
       <footer className="setup-footer">
+        <SetupSummary options={options} used={usedPoints} difficulty={difficulty} weaponId={weaponId} armorId={armorId}
+          helmetId={helmetId} skillIds={skillIds} relicIds={relicIds} pacts={pacts} />
         <button className="primary wide" onClick={start} disabled={overBudget || busy}>
           {busy ? '왕궁의 문이 열린다…' : overBudget ? '스타팅 포인트 초과' : '잠입 시작'}
         </button>
       </footer>
+      <GuideChat />
     </div>
   );
 }
