@@ -169,7 +169,7 @@ export interface SetupOptions {
   helmets: HelmetDTO[];
   skills: SkillInfo[];
   relics: RelicDTO[];
-  locked: SetupLocks;        // 아직 고를 수 없는 항목 (희귀·영웅은 원정에서 손에 넣으면 해금)
+  locked: SetupLocks;        // 아직 고를 수 없는 항목 (희귀·영웅은 원정에서 손에 넣으면 해금). 이 항목들은 이름이 ???이고 능력치·비용·설명이 비어 온다
   budgetPerCollection: number; // 도감 1종마다 늘어나는 예산
   maxBonusBudget: number;      // 도감 보너스 상한
   bestCleared: Difficulty | null; // 클리어한 가장 높은 난이도
