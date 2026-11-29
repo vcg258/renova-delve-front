@@ -1878,3 +1878,84 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   font-size: 16px;
   line-height: 1.75;
 }
+
+/* 원정 준비의 다음 목표 (메타 성장) */
+.setup-goals ul { margin: 0; padding-left: 18px; }
+.setup-goals li { margin: 4px 0; line-height: 1.6; }
+
+/* =========================================================
+   지인 플레이 피드백 (2026-11-29)
+   ========================================================= */
+/* 원정 준비: 종류별 묶음 */
+.option-group + .option-group { margin-top: 10px; }
+.option-group-title { margin: 0 0 6px; font-size: 12px; font-weight: 400; color: var(--text-dim, #a89f91); }
+
+/* 원정 준비: 아래에 붙는 요약 */
+.setup-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 8px 4px 10px; }
+.setup-summary-points { color: var(--gold); white-space: nowrap; }
+.setup-summary-points.over { color: var(--accent); }
+.setup-summary-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.setup-summary-picks li { padding: 1px 6px; border: 1px solid var(--border); font-size: 12px; }
+
+/* 왕국의 저울: 규칙 도움말 */
+.kingdom-help { margin-top: 8px; font-size: 12px; }
+.kingdom-help summary { cursor: pointer; color: var(--gold); }
+.kingdom-help ol { margin: 6px 0 0; padding-left: 18px; color: var(--text-dim); line-height: 1.6; }
+
+/* 플레이: 상태 바를 위에 붙인다 (스크롤해도 HP와 자원이 보이게) */
+.status-bar { position: sticky; top: 0; z-index: 30; }
+.stat-unit { font-size: 11px; opacity: .85; }
+
+/* 운영 콘솔: 할 수 없는 행동의 버튼은 흐리게 (누르면 이유를 알려 준다) */
+.mini.blocked { opacity: .55; border-style: dashed; }
+
+/* 기본 안내 창 */
+.tutorial-panel { max-width: 720px; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.tutorial-panel > * { flex-shrink: 0; }
+.tutorial-step { margin: 0 0 4px; }
+.tutorial-shot { margin: 10px 0 12px; padding: 12px; border: 2px solid var(--border); background: var(--bg-deep); pointer-events: none; overflow: hidden; }
+.tutorial-shot .status-bar { position: static; margin-bottom: 0; }
+.tutorial-track { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tutorial-monsters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tutorial-choices { margin: 0; }
+.tutorial-guide { display: flex; align-items: center; gap: 12px; }
+.tutorial-guide .guide-toggle { position: static; flex: none; }
+.tutorial-points { margin: 0 0 12px; padding-left: 18px; line-height: 1.65; }
+.tutorial-points li + li { margin-top: 4px; }
+@media (max-width: 560px) { .tutorial-monsters { grid-template-columns: 1fr; } }
+
+/* 원정 준비: 안내자 버튼이 아래 고정 요약(잠입 시작 버튼)을 가리지 않게 그 위로 올린다 */
+.setup-page .guide-chat { bottom: 150px; }
+
+/* ===== 운영 콘솔 통계 ===== */
+.analytics-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.analytics-filters .mini.selected { border-color: var(--gold); color: var(--gold); }
+.chart-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.chart-pair figure { margin: 0; }
+.chart-pair figcaption { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+.column-chart { width: 100%; height: auto; display: block; }
+.column-chart .chart-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; }
+.column-chart .chart-axis { fill: var(--text-dim); font-size: 10px; }
+.column-chart .chart-bar { fill: var(--gold); }
+.column-chart .chart-hit { fill: transparent; }
+.column-chart .chart-hit:hover { fill: rgba(255, 255, 255, .05); }
+.chart-table summary { cursor: pointer; font-size: 12px; color: var(--gold); }
+.chart-legend { display: flex; gap: 14px; margin: 10px 0 6px; padding: 0; list-style: none; font-size: 12px; }
+.chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.outcome-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 120px; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.outcome-track { display: flex; gap: 2px; min-width: 2px; }
+.outcome-seg { min-width: 18px; padding: 2px 4px; color: #0a0812; font-size: 11px; text-align: center; }
+.outcome-rate { text-align: right; }
+.difficulty-table { margin-top: 10px; }
+.pick-table td:nth-child(n+2) { white-space: nowrap; }
+.pick-bar { display: inline-block; width: 60px; height: 6px; margin-right: 6px; background: var(--ink); vertical-align: middle; }
+.pick-bar i { display: block; height: 100%; background: var(--gold); }
+.pick-table td.above { color: #e5d9c6; font-weight: 700; }
+.pick-table td.below { color: var(--text-dim); }
+.anomaly-rules { margin: 8px 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.anomaly-rules li { display: grid; gap: 2px; }
+@media (max-width: 640px) {
+  .chart-pair { grid-template-columns: 1fr; }
+  .outcome-row { grid-template-columns: 48px minmax(0, 1fr); }
+  .outcome-rate { grid-column: 2; text-align: left; }
+}

@@ -3,11 +3,7 @@ import axios from 'axios';
 import { askGuide } from '../api/game';
 import { errorMessage } from '../api/client';
 import Px from './Px';
-
-interface ChatMessage {
-  role: 'user' | 'ai';
-  text: string;
-}
+import { useGuideState } from '../context/GuideContext';
 
 /** 현재 게임 단계별 추천 질문 (Tools 기능을 자연스럽게 노출) */
 const SUGGESTIONS: Record<string, string[]> = {
@@ -29,14 +25,9 @@ interface Props {
  * 아이템 사전 조회 + 현재 플레이어 상태/전투 상황까지 읽어 맥락 있는 조언을 제공한다.
  */
 export default function GuideChat({ phase }: Props) {
-  const [open, setOpen] = useState(false);
+  // 대화와 열림 상태는 화면을 옮겨도 이어지도록 GuideProvider가 들고 있다
+  const { messages, setMessages, open, setOpen } = useGuideState();
   const [seen, setSeen] = useState(false); // 첫 힌트 노출 여부
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'ai',
-      text: '나는 천상에도 마계에도 속하지 않는 경계의 기록자다.\n네 상태도, 눈앞의 적도 들여다볼 수 있으니 무엇이든 묻거라.',
-    },
-  ]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);

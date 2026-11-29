@@ -20,6 +20,9 @@ import Px from '../components/Px';
 import HoverTip from '../components/HoverTip';
 import Dialog from '../components/Dialog';
 import InventoryDialog from '../components/InventoryDialog';
+import TutorialDialog from '../components/TutorialDialog';
+import { useAuth } from '../context/AuthContext';
+import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
 import { allSkillsCooling, dropBlockReason } from '../utils/skills';
 import { compareTrend, equipmentCompare, groupConsumables } from '../utils/inventory';
@@ -47,7 +50,7 @@ const FLEE_EXIT_DELAY_MS = 900;
 const PATHS: { value: PathChoice; icon: string; title: string; desc: string; className: string }[] = [
   { value: 'SAFE', icon: 'door', title: '정면으로 나아간다', desc: '위험도 보상도 그대로', className: '' },
   { value: 'DANGER', icon: 'drop', title: '피 냄새가 짙은 길', desc: '적 HP와 공격력 +10%. 이기면 점수·골드·경험치 +50%, 유물 후보 +1', className: 'danger' },
-  { value: 'AMBUSH', icon: 'moon', title: '그림자 속 샛길', desc: '기습해서 적이 첫 턴에 움직이지 못한다. 대신 점수·골드·경험치 -30%', className: 'ambush' },
+  { value: 'AMBUSH', icon: 'moon', title: '그림자 속 샛길', desc: '그림자를 타고 먼저 덮친다. 적은 첫 턴에 움직이지 못하지만, 서둘러 빠져나가느라 점수·골드·경험치가 20% 줄어든다', className: 'ambush' },
 ];
 
 /** 조우 선택지의 세력별 표시. 결과는 서버만 알고 있으며, 여기서는 세력의 경향만 알려준다 */
@@ -117,6 +120,19 @@ export default function GamePage() {
   // 스킬 정리 창 / 되돌릴 수 없는 행동(도망, 원정 포기, 스킬 버리기)의 확인 창
   const [managingSkills, setManagingSkills] = useState(false);
   const [viewingInventory, setViewingInventory] = useState(false);
+  // 기본 안내: 계정마다 처음 한 번 자동으로 띄우고, 이후에는 원정 메뉴에서 다시 연다
+  const { member, setMember } = useAuth();
+  const [viewingTutorial, setViewingTutorial] = useState(false);
+  useEffect(() => {
+    if (member && member.tutorialSeen === false) setViewingTutorial(true);
+  }, [member?.memberId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeTutorial = () => {
+    setViewingTutorial(false);
+    if (member && member.tutorialSeen === false) {
+      // 기록에 실패해도 원정은 그대로 진행한다 (다음 원정에서 한 번 더 뜰 뿐이다)
+      markTutorialSeen().then(() => setMember({ ...member, tutorialSeen: true })).catch(() => {});
+    }
+  };
   const [confirming, setConfirming] = useState<ConfirmRequest | null>(null);
 
   // 배경 장면: 스테이지 깊이 / 가호 세력 / 보스전 / 모닥불에 따라 달라진다
@@ -780,6 +796,9 @@ export default function GamePage() {
           <button className="ghost" onClick={() => setViewingInventory(true)}>
             <Px s="pouch" /> 인벤토리
           </button>
+          <button className="ghost" onClick={() => setViewingTutorial(true)}>
+            <Px s="candle" /> 게임 안내
+          </button>
           <button className="ghost" disabled={busy || phase === 'BATTLE' || phase === 'ENCOUNTER'}
             title={phase === 'BATTLE' || phase === 'ENCOUNTER' ? '전투나 조우 중에는 스킬을 정리할 수 없다' : undefined}
             onClick={() => setManagingSkills(true)}>
@@ -812,6 +831,9 @@ export default function GamePage() {
 
       {/* ===== 인벤토리: 착용 장비, 스킬, 유물, 소모품 ===== */}
       {viewingInventory && <InventoryDialog status={status} onClose={() => setViewingInventory(false)} />}
+
+      {/* ===== 기본 안내 (전투, 자원, 조우) ===== */}
+      {viewingTutorial && <TutorialDialog onClose={closeTutorial} />}
 
       {/* ===== 스킬 정리: 원하는 스킬을 버린다 ===== */}
       {managingSkills && (

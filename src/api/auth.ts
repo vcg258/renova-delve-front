@@ -89,6 +89,11 @@ export async function fetchMe(): Promise<MemberInfo> {
   return res.data;
 }
 
+/** 기본 안내를 봤다고 서버에 남긴다 (계정마다 한 번만 자동으로 뜨게) */
+export async function markTutorialSeen(): Promise<void> {
+  await api.post('/member/tutorial');
+}
+
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
   await api.patch('/member/password', { currentPassword, newPassword });
 }

@@ -109,8 +109,24 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
               {relics.length > 5 && <span className="dim small">+{relics.length - 5}</span>}
             </HoverTip>
           )}
-          <span className="stat gold"><Px s="coin" /> {s.gold}</span>
-          <span className="stat score"><Px s="star" /> {s.score}</span>
+          <HoverTip align="right" className="stat gold" tip={
+            <>
+              <strong className="tip-title">골드 {s.gold}</strong>
+              <span className="tip-text">상점에서 장비, 스킬, 소모품을 사는 데 쓴다. 원정이 끝나면 사라진다.</span>
+            </>
+          }>
+            <Px s="coin" /> {s.gold}
+          </HoverTip>
+          {/* 점수는 랭킹에 오르는 값이라 원정 중에는 RP(Ranking Point)로 부른다. 랭킹 화면은 그냥 점수 */}
+          <HoverTip align="right" className="stat score" tip={
+            <>
+              <strong className="tip-title">RP {s.score}</strong>
+              <span className="tip-text">랭킹 포인트(Ranking Point). 적을 쓰러뜨리고 노드를 지날 때 쌓이고, 원정이 끝나면 이 값이 랭킹 점수가 된다.</span>
+              <span className="tip-note">쉬움 난이도와 포기한 원정은 랭킹에 오르지 않는다.</span>
+            </>
+          }>
+            <Px s="star" /> <span className="stat-unit">RP</span> {s.score}
+          </HoverTip>
         </div>
       </div>
 
@@ -155,7 +171,9 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
                   <>
                     <strong className="tip-title">왕국의 정세: {status.kingdom}</strong>
                     <span className="tip-text">{(status.kingdomEffects ?? []).join(', ')}</span>
-                    <span className="tip-note">이 원정을 시작할 때의 정세다. 원정이 끝날 때까지 바뀌지 않는다.</span>
+                    <span className="tip-note">
+                      모든 원정자가 최근 조우에서 고른 세력의 비율로 정해진다. 이 원정을 시작할 때의 정세라 원정이 끝날 때까지 바뀌지 않는다.
+                    </span>
                   </>
                 }>
                   <Px s="crest" /> {status.kingdom}

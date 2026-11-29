@@ -39,6 +39,7 @@ export interface MemberInfo {
   createdAt: string;
   collectionCount: number;
   bestScore: number;
+  tutorialSeen?: boolean;  // 기본 안내를 봤는지 (false면 첫 원정에서 띄운다, 예전 서버면 없음)
 }
 
 export interface MemberSummary {
@@ -168,6 +169,18 @@ export interface SetupOptions {
   helmets: HelmetDTO[];
   skills: SkillInfo[];
   relics: RelicDTO[];
+  locked: SetupLocks;        // 아직 고를 수 없는 항목 (희귀·영웅은 원정에서 손에 넣으면 해금). 이 항목들은 이름이 ???이고 능력치·비용·설명이 비어 온다
+  budgetPerCollection: number; // 도감 1종마다 늘어나는 예산
+  maxBonusBudget: number;      // 도감 보너스 상한
+  bestCleared: Difficulty | null; // 클리어한 가장 높은 난이도
+}
+
+export interface SetupLocks {
+  weapons: number[];
+  armors: number[];
+  helmets: number[];
+  skills: number[];
+  relics: number[];
 }
 
 export interface GameStateDTO {
@@ -405,6 +418,9 @@ export interface KingdomInfo {
   abyss: number;
   human: number;
   players: number;
+  windowDays?: number;     // 집계 기간 (일)
+  dominantShare?: number;  // 정세를 쥐는 최소 비율 (%)
+  leadMargin?: number;     // 2위와의 차이 (%p)
 }
 
 /** 레노바 연대기의 한 장 (GET /game/chronicle) */
@@ -464,4 +480,85 @@ export interface BattleKeyword {
   key: string;
   label: string;
   description: string;
+}
+
+/* ===== 운영 콘솔 통계 (GET /admin/analytics/*) ===== */
+export type StatsRange = 'TODAY' | 'WEEK' | 'MONTH';
+
+export interface TrendPoint {
+  label: string;
+  start: string;
+  activeMembers: number;
+  newMembers: number;
+  gamesStarted: number;
+  cleared: number;
+  defeated: number;
+  abandoned: number;
+}
+
+export interface Trend {
+  range: StatsRange;
+  activeMembers: number;
+  newMembers: number;
+  gamesStarted: number;
+  points: TrendPoint[];
+}
+
+export interface DifficultyStats {
+  difficulty: Difficulty | 'TOTAL';
+  started: number;
+  playing: number;
+  cleared: number;
+  defeated: number;
+  abandoned: number;
+  clearRate: number; // %
+}
+
+export interface GameStatusStats {
+  range: StatsRange;
+  total: DifficultyStats;
+  difficulties: DifficultyStats[];
+}
+
+export interface ItemPick {
+  id: number;
+  name: string;
+  rarity: Rarity | null;
+  picks: number;
+  pickRate: number;  // %
+  clearRate: number; // %
+}
+
+export interface ItemPickStats {
+  range: StatsRange;
+  difficulty: Difficulty | 'ALL';
+  games: number;
+  clearRate: number;
+  weapons: ItemPick[];
+  armors: ItemPick[];
+  helmets: ItemPick[];
+  skills: ItemPick[];
+  relics: ItemPick[];
+}
+
+export interface AnomalyRule {
+  rule: string;
+  title: string;
+  description: string;
+  count: number;
+}
+
+export interface Anomaly {
+  rule: string;
+  memberId: number;
+  nickname: string | null;
+  loginId: string | null;
+  detail: string;
+  at: string;
+}
+
+export interface AnomalyReport {
+  range: StatsRange;
+  rules: AnomalyRule[];
+  items: Anomaly[];
 }
