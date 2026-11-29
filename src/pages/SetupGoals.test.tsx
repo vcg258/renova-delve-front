@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SetupGoals, SetupSummary, nextDifficulty } from './SetupPage';
+import { LockedCard, SetupGoals, SetupSummary, nextDifficulty } from './SetupPage';
 import type { SetupOptions } from '../api/types';
 
 const options = (overrides: Partial<SetupOptions> = {}): SetupOptions => ({
@@ -58,5 +58,15 @@ describe('원정 준비의 아래 요약', () => {
     const html = renderToStaticMarkup(<SetupSummary options={opts} used={650} difficulty="EASY" weaponId={null}
       armorId={null} helmetId={null} skillIds={[]} relicIds={[]} pacts={[]} />);
     expect(html).toContain('150pt 초과');
+  });
+});
+
+describe('원정 준비의 잠긴 칸', () => {
+  it('도감의 빈칸처럼 실루엣과 ???, 해금 조건만 보인다', () => {
+    const html = renderToStaticMarkup(<LockedCard className="rarity-epic" sprite="sword" />);
+    expect(html).toContain('???');
+    expect(html).toContain('codex-silhouette');
+    expect(html).toContain('원정에서 손에 넣으면 해금');
+    expect(html).not.toContain('option-cost');
   });
 });
