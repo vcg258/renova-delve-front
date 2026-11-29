@@ -481,3 +481,84 @@ export interface BattleKeyword {
   label: string;
   description: string;
 }
+
+/* ===== 운영 콘솔 통계 (GET /admin/analytics/*) ===== */
+export type StatsRange = 'TODAY' | 'WEEK' | 'MONTH';
+
+export interface TrendPoint {
+  label: string;
+  start: string;
+  activeMembers: number;
+  newMembers: number;
+  gamesStarted: number;
+  cleared: number;
+  defeated: number;
+  abandoned: number;
+}
+
+export interface Trend {
+  range: StatsRange;
+  activeMembers: number;
+  newMembers: number;
+  gamesStarted: number;
+  points: TrendPoint[];
+}
+
+export interface DifficultyStats {
+  difficulty: Difficulty | 'TOTAL';
+  started: number;
+  playing: number;
+  cleared: number;
+  defeated: number;
+  abandoned: number;
+  clearRate: number; // %
+}
+
+export interface GameStatusStats {
+  range: StatsRange;
+  total: DifficultyStats;
+  difficulties: DifficultyStats[];
+}
+
+export interface ItemPick {
+  id: number;
+  name: string;
+  rarity: Rarity | null;
+  picks: number;
+  pickRate: number;  // %
+  clearRate: number; // %
+}
+
+export interface ItemPickStats {
+  range: StatsRange;
+  difficulty: Difficulty | 'ALL';
+  games: number;
+  clearRate: number;
+  weapons: ItemPick[];
+  armors: ItemPick[];
+  helmets: ItemPick[];
+  skills: ItemPick[];
+  relics: ItemPick[];
+}
+
+export interface AnomalyRule {
+  rule: string;
+  title: string;
+  description: string;
+  count: number;
+}
+
+export interface Anomaly {
+  rule: string;
+  memberId: number;
+  nickname: string | null;
+  loginId: string | null;
+  detail: string;
+  at: string;
+}
+
+export interface AnomalyReport {
+  range: StatsRange;
+  rules: AnomalyRule[];
+  items: Anomaly[];
+}
