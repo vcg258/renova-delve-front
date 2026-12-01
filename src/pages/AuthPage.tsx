@@ -22,11 +22,13 @@ export default function AuthPage() {
   const verificationRequired = useEmailVerificationRequired();
   const [idStatus, setIdStatus] = useState<Availability>('idle');
   const [nickStatus, setNickStatus] = useState<Availability>('idle');
-  const [message, setMessage] = useState<string | null>(
-    new URLSearchParams(window.location.search).has('expired')
-      ? '세션이 만료되었습니다. 다시 로그인해주세요.'
-      : null,
-  );
+  const [message, setMessage] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('replaced')) return '다른 기기에서 이 계정으로 로그인해 로그아웃되었습니다.';
+    if (params.has('expired')) return '세션이 만료되었습니다. 다시 로그인해주세요.';
+    return null;
+  });
+  const [rememberMe, setRememberMe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
@@ -101,7 +103,7 @@ export default function AuthPage() {
         setPassword('');
         setPasswordConfirm('');
       } else {
-        await login(loginId.trim(), password);
+        await login(loginId.trim(), password, rememberMe);
         setMember(await fetchMe());
         navigate('/');
       }
@@ -174,6 +176,20 @@ export default function AuthPage() {
           {mode === 'signup' && password.length > 0 && !pwValid &&
             <span className="field-hint">영문과 숫자를 포함해 8자 이상</span>}
         </div>
+
+        {mode === 'login' && (
+          <label className="consent-row remember-row">
+            <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+            <span>
+              로그인 상태 유지
+              <span className="consent-detail">
+                {rememberMe
+                  ? '14일 동안 로그인이 유지됩니다. 여러 사람이 쓰는 기기에서는 켜지 마세요.'
+                  : '브라우저를 닫으면 로그아웃됩니다.'}
+              </span>
+            </span>
+          </label>
+        )}
 
         {mode === 'signup' && (
           <div className="field">

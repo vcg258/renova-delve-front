@@ -993,6 +993,7 @@ input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(126, 87, 1
 .consent-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
 .consent-row a { color: var(--gold); text-decoration: underline; }
 .consent-detail { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-dim); line-height: 1.55; }
+.remember-row { margin: 2px 0 6px; }
 
 .legal-links {
   display: flex; gap: 8px; justify-content: center; align-items: center;
