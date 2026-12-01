@@ -30,10 +30,29 @@ export interface SignupProfile {
   nickname: string;
   name: string;
   email: string;
+  /** 이메일 인증 확인증. 서버가 인증을 요구하지 않는 환경(메일 미설정)에서는 null */
+  emailProof: string | null;
 }
 
 export async function signup(profile: SignupProfile, consent: SignupConsent): Promise<void> {
   await axios.post('/api/auth/signup', { ...profile, ...consent });
+}
+
+/* ===== 이메일 인증 (가입, 이메일 변경) ===== */
+// 코드 받기는 주소가 이미 쓰이고 있어도 같은 응답을 준다(그 경우 코드 대신 안내 메일이 간다).
+
+/** 서버가 이메일 인증을 요구하는지 (메일을 보낼 수 없는 환경에서는 요구하지 않는다) */
+export async function isEmailVerificationRequired(): Promise<boolean> {
+  return (await axios.get<{ required: boolean }>('/api/auth/email-verification')).data.required;
+}
+
+export async function sendEmailCode(email: string): Promise<string> {
+  return (await axios.post<{ message: string }>('/api/auth/email-verification/send', { email })).data.message;
+}
+
+/** 코드가 맞으면 확인증을 돌려준다. 가입·이메일 변경 요청에 함께 보낸다 */
+export async function verifyEmailCode(email: string, code: string): Promise<string> {
+  return (await axios.post<{ proof: string }>('/api/auth/email-verification/verify', { email, code })).data.proof;
 }
 
 /* ===== 아이디 찾기 / 비밀번호 재설정 (로그인 전) ===== */
@@ -56,9 +75,10 @@ export async function confirmPasswordReset(token: string, newPassword: string): 
   await axios.post('/api/auth/password-reset/confirm', { token, newPassword });
 }
 
-/** 이름·이메일 등록 / 변경. 비밀번호가 있는 계정은 현재 비밀번호를 함께 보낸다 */
-export async function changeContact(name: string, email: string, currentPassword: string | null): Promise<void> {
-  await api.patch('/member/contact', { name, email, currentPassword });
+/** 이름·이메일 등록 / 변경. 비밀번호가 있는 계정은 현재 비밀번호를, 이메일을 바꿀 때는 인증 확인증을 함께 보낸다 */
+export async function changeContact(name: string, email: string, currentPassword: string | null,
+  emailProof: string | null): Promise<void> {
+  await api.patch('/member/contact', { name, email, currentPassword, emailProof });
 }
 
 /** 내 정보 내려받기 (서비스가 보관 중인 내 개인정보) */

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import LegalLinks from '../components/LegalLinks';
+import EmailVerifier, { useEmailVerificationRequired } from '../components/EmailVerifier';
 import { Link, useNavigate } from 'react-router-dom';
 import { checkLoginId, checkNickname, fetchMe, login, signup } from '../api/auth';
 import { errorMessage } from '../api/client';
@@ -16,6 +17,9 @@ export default function AuthPage() {
   const [nickname, setNickname] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  // 인증한 주소와 확인증. 이메일을 고치면 확인증은 그 주소에 맞지 않으므로 버린다
+  const [emailProof, setEmailProof] = useState<{ email: string; proof: string } | null>(null);
+  const verificationRequired = useEmailVerificationRequired();
   const [idStatus, setIdStatus] = useState<Availability>('idle');
   const [nickStatus, setNickStatus] = useState<Availability>('idle');
   const [message, setMessage] = useState<string | null>(
@@ -37,8 +41,11 @@ export default function AuthPage() {
   const nickValid = /^[가-힣a-zA-Z0-9]{2,12}$/.test(nickname);
   const nameValid = isValidName(name);
   const emailValid = isValidEmail(email);
+  const normalizedEmail = email.trim().toLowerCase();
+  const proof = emailProof?.email === normalizedEmail ? emailProof.proof : null;
+  const emailVerified = !verificationRequired || proof !== null;
   const consented = agreeTerms && agreePrivacy && ageConfirmed;
-  const canSignup = idValid && pwValid && pwMatch && nickValid && nameValid && emailValid && consented
+  const canSignup = idValid && pwValid && pwMatch && nickValid && nameValid && emailValid && emailVerified && consented
     && idStatus !== 'taken' && nickStatus !== 'taken';
 
   // 아이디 중복 확인 (디바운스)
@@ -85,10 +92,11 @@ export default function AuthPage() {
     try {
       if (mode === 'signup') {
         await signup(
-          { loginId: loginId.trim(), password, nickname: nickname.trim(), name: name.trim(), email: email.trim() },
+          { loginId: loginId.trim(), password, nickname: nickname.trim(), name: name.trim(), email: email.trim(), emailProof: proof },
           { agreeTerms, agreePrivacy, ageConfirmed },
         );
         setMessage('등록 완료! 이제 로그인해주세요.');
+        setEmailProof(null);
         setMode('login');
         setPassword('');
         setPasswordConfirm('');
@@ -150,6 +158,10 @@ export default function AuthPage() {
               <input type="email" placeholder="이메일 (아이디·비밀번호를 찾을 때 씁니다)" aria-label="이메일" spellCheck={false} value={email} maxLength={254}
                 autoComplete="email" onChange={(e) => setEmail(e.target.value)} />
               {email.length > 0 && !emailValid && <span className="field-hint">이메일 형식을 확인해주세요</span>}
+              {verificationRequired && (
+                <EmailVerifier key={normalizedEmail} email={email} emailValid={emailValid}
+                  onVerified={(value) => setEmailProof({ email: normalizedEmail, proof: value })} />
+              )}
             </div>
           </>
         )}
@@ -194,7 +206,7 @@ export default function AuthPage() {
               <span>
                 [필수] <Link to="/privacy" target="_blank">개인정보 수집·이용</Link>에 동의합니다
                 <span className="consent-detail">
-                  아이디, 비밀번호, 닉네임, 이름, 이메일을 받습니다. 회원 식별, 랭킹 표시,
+                  아이디, 비밀번호, 닉네임, 이름, 이메일을 받습니다. 회원 식별, 랭킹 표시, 이메일 인증,
                   아이디 찾기와 비밀번호 재설정 안내 메일에 쓰고, 탈퇴할 때까지 보관합니다.
                   AI 서사 생성을 위해 게임 진행 정보와 안내자에게 입력한 내용이 OpenAI(미국)로 전송됩니다.
                   동의하지 않을 수 있으나 그 경우 가입할 수 없습니다.
