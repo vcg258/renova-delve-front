@@ -9,9 +9,14 @@ export interface LoginResult {
   role: string;
 }
 
-export async function login(loginId: string, password: string): Promise<LoginResult> {
+/**
+ * 로그인. 이 계정으로 다른 기기에 접속해 있었다면 그 기기는 로그아웃된다.
+ * rememberMe가 false면 브라우저를 닫을 때 로그아웃된다(쿠키가 브라우저 세션 동안만 남는다).
+ */
+export async function login(loginId: string, password: string, rememberMe = false): Promise<LoginResult> {
   // 로그인 필터는 인터셉터 없이 직접 호출
-  const res = await axios.post<LoginResult>('/api/auth/login', { loginId, password }, { withCredentials: true });
+  const res = await axios.post<LoginResult>('/api/auth/login', { loginId, password, rememberMe },
+    { withCredentials: true });
   const token = res.data?.accessToken;
   if (!token) throw new Error('로그인 응답에 토큰이 없습니다.');
   setAccessToken(token);
