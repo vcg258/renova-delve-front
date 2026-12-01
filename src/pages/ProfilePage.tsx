@@ -3,6 +3,7 @@ import LegalLinks from '../components/LegalLinks';
 import { useNavigate } from 'react-router-dom';
 import { changeContact, changeNickname, changePassword, exportMyData, fetchMe, withdraw } from '../api/auth';
 import { isValidEmail, isValidName } from '../utils/account';
+import EmailVerifier, { useEmailVerificationRequired } from '../components/EmailVerifier';
 import { clearGuideHistory, getAchievements, getHistory } from '../api/game';
 import type { Achievement, GameHistory } from '../api/types';
 import Px from '../components/Px';
@@ -32,6 +33,8 @@ export default function ProfilePage() {
   const [contactName, setContactName] = useState(member?.name ?? '');
   const [contactEmail, setContactEmail] = useState(member?.email ?? '');
   const [contactPassword, setContactPassword] = useState('');
+  const [contactProof, setContactProof] = useState<{ email: string; proof: string } | null>(null);
+  const verificationRequired = useEmailVerificationRequired();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,13 +73,20 @@ export default function ProfilePage() {
   const needsPasswordForContact = member?.hasPassword !== false;
   const contactChanged = contactName.trim() !== (member?.name ?? '')
     || contactEmail.trim().toLowerCase() !== (member?.email ?? '');
-  const contactValid = isValidName(contactName) && isValidEmail(contactEmail)
+  const normalizedContactEmail = contactEmail.trim().toLowerCase();
+  // 이메일을 바꿀 때만 인증한다. 이름만 바꾸는 것은 인증 없이 된다
+  const contactEmailChanged = normalizedContactEmail !== (member?.email ?? '');
+  const contactProofValue = contactProof?.email === normalizedContactEmail ? contactProof.proof : null;
+  const contactEmailVerified = !contactEmailChanged || !verificationRequired || contactProofValue !== null;
+  const contactValid = isValidName(contactName) && isValidEmail(contactEmail) && contactEmailVerified
     && (!needsPasswordForContact || contactPassword.length > 0);
 
   const submitContact = () => run(async () => {
-    await changeContact(contactName.trim(), contactEmail.trim(), needsPasswordForContact ? contactPassword : null);
+    await changeContact(contactName.trim(), contactEmail.trim(), needsPasswordForContact ? contactPassword : null,
+      contactEmailChanged ? contactProofValue : null);
     setMember(await fetchMe());
     setContactPassword('');
+    setContactProof(null);
     setMessage('이름과 이메일을 저장했습니다.');
   });
 
@@ -174,6 +184,10 @@ export default function ProfilePage() {
           <input type="email" placeholder="이메일" value={contactEmail} maxLength={254} autoComplete="email"
             onChange={(e) => setContactEmail(e.target.value)} />
           {contactEmail.length > 0 && !isValidEmail(contactEmail) && <span className="field-hint">이메일 형식을 확인해주세요</span>}
+          {verificationRequired && contactEmailChanged && (
+            <EmailVerifier key={normalizedContactEmail} email={contactEmail} emailValid={isValidEmail(contactEmail)}
+              onVerified={(value) => setContactProof({ email: normalizedContactEmail, proof: value })} />
+          )}
           {needsPasswordForContact && (
             <input type="password" placeholder="현재 비밀번호 (본인 확인)" value={contactPassword}
               autoComplete="current-password" onChange={(e) => setContactPassword(e.target.value)} />

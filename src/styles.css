@@ -1959,3 +1959,10 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   .outcome-row { grid-template-columns: 48px minmax(0, 1fr); }
   .outcome-rate { grid-column: 2; text-align: left; }
 }
+
+/* ===== 이메일 인증 (가입, 내 정보) ===== */
+.email-verifier { display: flex; flex-direction: column; gap: 5px; }
+.email-verifier-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.email-verifier-row input { flex: 1 1 120px; min-width: 0; }
+.email-verifier-row input:not(:placeholder-shown) { letter-spacing: 4px; }
+.email-verifier-row button { flex: 0 0 auto; }
