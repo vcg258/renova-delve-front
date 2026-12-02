@@ -6,11 +6,14 @@ import { Link } from 'react-router-dom';
  */
 export const CONTACT_EMAIL: string = import.meta.env.VITE_OPERATOR_CONTACT ?? '';
 
+/** 이 게임의 소스 코드 (공개 저장소) */
+export const SOURCE_URL = 'https://github.com/vcg258/RenovaNDelve';
+
 /** 메일 앱을 열 때 미리 채울 제목 (어떤 메일인지 운영자가 바로 알아볼 수 있게) */
 const FEEDBACK_SUBJECT = '[Renova & Delve] 피드백';
 
 /**
- * 화면 아래의 약관 · 처리방침 · 문의 링크.
+ * 화면 아래의 약관 · 처리방침 · 문의 · 소스 코드 링크.
  *
  * @param className 정렬 등 추가 클래스 (예: "left")
  */
@@ -29,6 +32,10 @@ export default function LegalLinks({ className = '' }: { className?: string }) {
           </a>
         </>
       )}
+      <span>·</span>
+      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" title="이 게임의 소스 코드 (GitHub)">
+        GitHub
+      </a>
     </p>
   );
 }
