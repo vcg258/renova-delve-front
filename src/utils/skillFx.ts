@@ -28,11 +28,11 @@ export const SKILL_FX: Record<string, PixelFxSpec> = {
   // 한 번 베기
   '기본 공격': { name: 'swordSlash', offsetX: -58, options: { palette: BLADE } },
   // 빠르게 찌른다
-  '찌르기': { name: 'thrust', offsetX: -160, options: { palette: BLADE, reach: 56 } },
+  '찌르기': { name: 'thrust', offsetX: -125, options: { palette: BLADE, reach: 56 } },
   // 온 힘을 실은 일격
   '강타': { name: 'critHit' },
   // 세 번 빠르게: 사방으로 작은 초승달이 쏟아진다
-  '연속 베기': { name: 'daggerFlurry', offsetX: -96, options: { palette: BLOOD, sparks: SPARKS_BLOOD } },
+  '연속 베기': { name: 'daggerFlurry', offsetX: -70, options: { palette: BLOOD, sparks: SPARKS_BLOOD } },
   // 깊게 두 번: 교차하는 핏빛 X
   '출혈 베기': { name: 'doubleSlash', offsetX: -62, options: { palette: BLOOD } },
   // 계약의 검술: 마계 빛의 X
@@ -47,7 +47,7 @@ export const SKILL_FX: Record<string, PixelFxSpec> = {
   '화염구': { name: 'smallExplosion', maxSeconds: 1.2, options: { size: 0.45, stone: '#3a1412', palette: ABYSS_FIRE } },
   '헬파이어': { name: 'flamePillar', maxSeconds: 1.4, options: { height: 70, stone: '#3a1412', palette: ABYSS_FIRE } },
   // 독
-  '맹독 단검': { name: 'thrust', offsetX: -160, options: { palette: VENOM, sparks: SPARKS_VENOM, reach: 56 } },
+  '맹독 단검': { name: 'thrust', offsetX: -125, options: { palette: VENOM, sparks: SPARKS_VENOM, reach: 56 } },
   '독침': { name: 'hitSpark', options: { palette: VENOM } },
   '독안개': { name: 'poisonCloud', maxSeconds: 1.2, options: { spread: 0.45 } },
   // 기절: 머리 위를 도는 별 / 방패로 내리치는 둔탁한 충격
