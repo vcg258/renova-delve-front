@@ -80,6 +80,9 @@ interface PendingSkill {
 }
 
 
+/** 이펙트를 화면에 두는 시간. 가장 긴 효과(maxSeconds 1.4초)보다 조금 길게 */
+const FX_MS = 1500;
+
 interface ActiveFx {
   spec: PixelFxSpec;
   targets: number[];
@@ -143,10 +146,11 @@ export default function GamePage() {
   const [advanceMsg, setAdvanceMsg] = useState(ADVANCE_MESSAGES[0]);
 
   // ===== 전투 이펙트 상태 =====
-  const [fx, setFx] = useState<ActiveFx | null>(null);
+  const [fxList, setFxList] = useState<ActiveFx[]>([]);
   const [damageMap, setDamageMap] = useState<Record<number, number>>({});
   const [playerHitTick, setPlayerHitTick] = useState(0);
-  const fxTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const damageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fxSeqRef = useRef(0);
 
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -155,14 +159,17 @@ export default function GamePage() {
     setTimeout(() => logRef.current?.scrollTo({ top: 999999, behavior: 'smooth' }), 50);
   }, []);
 
-  /** 이펙트 재생 (일정 시간 뒤 자동 소멸) */
+  /**
+   * 이펙트 재생. 이펙트마다 정해진 시간 뒤에 스스로 사라진다.
+   * 앞 이펙트가 끝나기 전에 다음 스킬을 써도 앞 이펙트를 끊지 않고 겹쳐서 재생한다.
+   */
   const playFx = useCallback((spec: PixelFxSpec, targets: number[]) => {
-    if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
-    setFx({ spec, targets, id: Date.now() });
-    fxTimerRef.current = setTimeout(() => {
-      setFx(null);
-      setDamageMap({});
-    }, 1500);
+    const id = ++fxSeqRef.current;
+    setFxList((list) => [...list, { spec, targets, id }]);
+    setTimeout(() => setFxList((list) => list.filter((f) => f.id !== id)), FX_MS);
+    // 피해 숫자는 마지막 행동 기준으로 한 번만 지운다
+    if (damageTimerRef.current) clearTimeout(damageTimerRef.current);
+    damageTimerRef.current = setTimeout(() => setDamageMap({}), FX_MS);
   }, []);
 
   /** 몬스터 HP 변화량 -> 플로팅 데미지 */
@@ -245,7 +252,7 @@ export default function GamePage() {
     setAdvanceMsg(ADVANCE_MESSAGES[Math.floor(Math.random() * ADVANCE_MESSAGES.length)]);
     setBattleLog([]);
     setSelectedTarget(null);
-    setFx(null);
+    setFxList([]);
     setDamageMap({});
     const node = await nextNode(path);
     setStory(node.story ?? '');
@@ -295,12 +302,12 @@ export default function GamePage() {
         setTimeout(() => navigate('/result'), 1900);
         return;
       }
-      // 이펙트 여운 후 보상 화면 전환
+      // 마지막 일격의 이펙트가 끝까지 재생된 뒤 보상 화면으로 넘어간다
       // 계약 조항 '전리품은 그의 몫'이면 서버가 보상 없이 바로 상점으로 보낸다
       setTimeout(() => {
         setReward(result.reward);
         setPhase(result.phase === 'SHOP' ? 'SHOP' : 'REWARD');
-      }, 700);
+      }, FX_MS);
     }
   };
 
@@ -475,6 +482,9 @@ export default function GamePage() {
   const maxSkillSlots = status.maxSkillSlots;
   const minSlotsToDropBasic = status.minSlotsToDropBasic;
   const isBossNode = nodeType === 'BOSS';
+  // 적을 모두 쓰러뜨린 뒤 보상 화면으로 넘어가기 전(마지막 이펙트 재생 중)에는 전투 행동을 막는다
+  const battleWon = monsters.length > 0 && monsters.every((m) => m.currentHp <= 0);
+  const battleLocked = busy || battleWon;
   const banner = phase === 'EXPLORE' ? { icon: 'door', label: '탐험' }
     : phase === 'SHOP' ? { icon: 'pouch', label: '상점' }
     : phase === 'REWARD' ? { icon: 'chest', label: '전리품' }
@@ -557,8 +567,7 @@ export default function GamePage() {
               <MonsterCard key={m.key} monster={m} keywords={keywords}
                 selected={selectedTarget === m.key}
                 onSelect={(key) => setSelectedTarget(key)}
-                fx={fx && fx.targets.includes(m.key) ? fx.spec : null}
-                fxId={fx?.id}
+                effects={fxList.filter((f) => f.targets.includes(m.key))}
                 damage={damageMap[m.key] ?? null} />
             ))}
           </div>
@@ -573,7 +582,7 @@ export default function GamePage() {
             {(status.skillSlotDTO ?? []).map((slot) => (
               <button key={slot.slotId}
                 className={`skill-btn ${slot.coolTime > 0 ? 'cooling' : ''}`}
-                disabled={busy || slot.coolTime > 0}
+                disabled={battleLocked || slot.coolTime > 0}
                 title={slot.skill.description}
                 onClick={() => castSkill(slot.slotId)}>
                 <span className="skill-icon"><PixelSprite sprite={skillSprite(slot.skill)} size={32} /></span>
@@ -583,7 +592,7 @@ export default function GamePage() {
                 </span>
               </button>
             ))}
-            <button className="skill-btn guard" disabled={busy}
+            <button className="skill-btn guard" disabled={battleLocked}
               title="공격하지 않는 대신 이번 턴 받는 피해가 60% 감소하고, 모든 스킬 쿨타임이 1턴 줄어듭니다."
               onClick={takeGuard}>
               <span className="skill-icon"><Px s="crest:steel" size={32} /></span>
@@ -592,7 +601,7 @@ export default function GamePage() {
             </button>
             {/* 숨 고르기: 쓸 수 있는 스킬이 하나도 없는 턴에만 나타난다 */}
             {allSkillsCooling(skillSlots) && (
-              <button className="skill-btn breath" disabled={busy}
+              <button className="skill-btn breath" disabled={battleLocked}
                 title="쓸 수 있는 스킬이 없을 때만 고를 수 있습니다. 피해는 그대로 받는 대신 모든 스킬 쿨타임이 2턴 줄어듭니다."
                 onClick={takeBreath}>
                 <span className="skill-icon"><Px s="candle" size={32} /></span>
@@ -601,7 +610,7 @@ export default function GamePage() {
               </button>
             )}
             {usableConsumables.map((c) => (
-              <button key={`c-${c.slotId}`} className="skill-btn consumable" disabled={busy}
+              <button key={`c-${c.slotId}`} className="skill-btn consumable" disabled={battleLocked}
                 title={`${c.consumable.description} (턴 소모)`}
                 onClick={() => drinkConsumable(c.slotId)}>
                 <span className="skill-icon"><Px s={consumableSprite(c.consumable.effectType, c.consumable.name)} size={32} /></span>
@@ -615,7 +624,7 @@ export default function GamePage() {
             {isBossNode ? (
               <span className="dim small">이 구역의 지배자에게서는 달아날 수 없다.</span>
             ) : (
-              <button className="ghost" disabled={busy}
+              <button className="ghost" disabled={battleLocked}
                 onClick={() => setConfirming({
                   title: '달아날까?',
                   body: '등을 보이는 순간 적이 한 번 공격한다. 전리품은 얻지 못하고 다음 갈림길로 나아간다.',
