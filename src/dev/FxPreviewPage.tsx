@@ -33,13 +33,13 @@ export default function FxPreviewPage() {
       {Object.entries(SKILL_FX).map(([skill, spec], i) => (
         <figure key={skill} style={{ margin: 0, textAlign: 'center' }}>
           <MonsterCard monster={monster(i + 1, MONSTERS[i % MONSTERS.length], 50)} selected={false} onSelect={() => {}}
-            fx={spec} fxId={tick} damage={null} />
+            effects={[{ spec, id: tick }]} damage={null} />
           <figcaption style={{ marginTop: 8 }}>{skill}</figcaption>
         </figure>
       ))}
       <figure style={{ margin: 0, textAlign: 'center' }}>
         <MonsterCard monster={monster(99, '빛을 잃은 성가대', dying ? 0 : 72)}
-          selected={false} onSelect={() => {}} fx={null} damage={null} />
+          selected={false} onSelect={() => {}} damage={null} />
         <figcaption style={{ marginTop: 8 }}>쓰러짐</figcaption>
       </figure>
     </div>
