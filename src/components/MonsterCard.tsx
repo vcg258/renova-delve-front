@@ -22,43 +22,14 @@ function intentLabel(monster: BattleMonster): { icon: string; text: string; clas
   }
 }
 
-export type FxKind = 'slash' | 'heavy' | 'fire' | 'poison' | 'stun';
-
-/**
- * 스킬 이펙트 종류 -> pixelfx 효과.
- * 색은 게임 팔레트에 맞춘다: 베기는 플레이어의 칼날(금빛·상아), 화상은 마계의 붉은빛, 독은 바닥을 기는 독기.
- * 길게 이어지는 효과는 전투 박자(행동 하나에 1초 안팎)에 맞게 끊는다.
- */
-const PIXEL_FX: Record<FxKind, PixelFxSpec> = {
-  slash: {
-    name: 'doubleSlash',
-    // 기준점이 휘두르는 쪽이라 칼날이 교차하는 자리를 몬스터 위로 옮긴다
-    offsetX: -62,
-    options: { palette: ['#2a1a08', '#5c3a10', '#8a6418', '#c9a03a', '#e8c860', '#f6e6a8', '#ffffff'] },
-  },
-  heavy: { name: 'critHit' },
-  fire: {
-    name: 'smallExplosion',
-    maxSeconds: 1.2,
-    options: { size: 0.45, stone: '#3a1412', palette: ['#2a0a08', '#7d1f1a', '#c0302a', '#e0483c', '#ff7a4a', '#ffb070', '#ffe0b0', '#ffffff'] },
-  },
-  // 바닥을 기는 독기. 넓게 퍼지는 효과라 폭을 줄인다
-  poison: { name: 'poisonCloud', maxSeconds: 1.2, options: { spread: 0.45 } },
-  // 별은 머리 위를 돈다. pixelfx 인물보다 우리 스프라이트가 커서 머리 높이만큼 올린다
-  stun: { name: 'stunned', maxSeconds: 1.1, offsetY: 18 },
-};
-
 const DEATH_FX: PixelFxSpec = { name: 'poof' };
-
-/** 시험 중: 주소에 ?cssfx 를 붙이면 예전 CSS 이펙트로 본다 (비교용) */
-const USE_PIXEL_FX = typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('cssfx');
 
 interface Props {
   monster: BattleMonster;
   selected: boolean;
   onSelect: (key: number) => void;
   /** 이번 턴 이 몬스터에게 재생 중인 스킬 이펙트 */
-  fxKind?: FxKind | null;
+  fx?: PixelFxSpec | null;
   fxId?: number;
   /** 이번 턴 받은 피해량 (플로팅 데미지) */
   damage?: number | null;
@@ -66,7 +37,7 @@ interface Props {
   keywords?: Record<string, BattleKeyword>;
 }
 
-export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId, damage, keywords = {} }: Props) {
+export default function MonsterCard({ monster, selected, onSelect, fx, fxId, damage, keywords = {} }: Props) {
   const label = (key: string) => keywords[key]?.label ?? FALLBACK_LABEL[key] ?? key;
   const dead = monster.currentHp <= 0;
   const hpPercent = Math.max(0, Math.min(100, (monster.currentHp / monster.maxHp) * 100));
@@ -83,7 +54,7 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
 
   return (
     <button
-      className={`monster-card ${typeClass} ${selected ? 'selected' : ''} ${dead ? 'dead' : ''} ${fxKind ? 'being-hit' : ''}`}
+      className={`monster-card ${typeClass} ${selected ? 'selected' : ''} ${dead ? 'dead' : ''} ${fx ? 'being-hit' : ''}`}
       onClick={() => !dead && onSelect(monster.key)}
       disabled={dead}
       title={monster.description}
@@ -93,9 +64,9 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
         <div className={`monster-portrait ${typeClass}`}>
           <PixelSprite sprite={monsterSprite(monster.name)} size={monster.monsterType === 2 ? 80 : 64} className="monster-sprite" title={monster.name} />
         </div>
-        {USE_PIXEL_FX && (fxKind || poofId > 0) && (
+        {(fx || poofId > 0) && (
           <span className="pixel-fx-anchor">
-            {fxKind && <PixelFx key={`fx-${fxId}`} {...PIXEL_FX[fxKind]} />}
+            {fx && <PixelFx key={`fx-${fxId}`} {...fx} />}
             {poofId > 0 && <PixelFx key={`poof-${poofId}`} {...DEATH_FX} />}
           </span>
         )}
@@ -125,17 +96,6 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
           </HoverTip>
         ))}
       </div>
-
-      {/* ===== 스킬 이펙트 오버레이 ===== */}
-      {!USE_PIXEL_FX && fxKind && (
-        <span className="fx-overlay" key={fxId}>
-          {fxKind === 'slash' && (<><i className="fx-slash" /><i className="fx-slash second" /></>)}
-          {fxKind === 'heavy' && (<><i className="fx-shockwave" /><i className="fx-slash heavy" /></>)}
-          {fxKind === 'fire' && (<><i className="fx-fire" /><i className="fx-fire-spark" /></>)}
-          {fxKind === 'poison' && (<><i className="fx-poison" /><i className="fx-poison-drip" /></>)}
-          {fxKind === 'stun' && <i className="fx-stun"><Px s="star:stun" /><Px s="star:stun" /><Px s="star:stun" /></i>}
-        </span>
-      )}
 
       {/* ===== 플로팅 데미지 ===== */}
       {damage != null && damage > 0 && (

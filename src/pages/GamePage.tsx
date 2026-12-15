@@ -12,7 +12,9 @@ import type {
   TurnResult,
 } from '../api/types';
 import StatusBar from '../components/StatusBar';
-import MonsterCard, { type FxKind } from '../components/MonsterCard';
+import MonsterCard from '../components/MonsterCard';
+import type { PixelFxSpec } from '../components/PixelFx';
+import { FIRE_BOMB_FX, skillFx } from '../utils/skillFx';
 import TypewriterText from '../components/TypewriterText';
 import GuideChat from '../components/GuideChat';
 import PixelSprite from '../components/PixelSprite';
@@ -78,20 +80,8 @@ interface PendingSkill {
 }
 
 
-/** 스킬 정보 -> 이펙트 종류 결정 */
-function resolveFxKind(skill: SkillDTO): FxKind {
-  switch (skill.statusEffect) {
-    case 1: return 'slash';   // 출혈 계열
-    case 2: return 'fire';    // 화상 계열
-    case 3: return 'poison';  // 독 계열
-    case 4: return 'stun';    // 기절 계열
-  }
-  if (skill.coefficient >= 1.5) return 'heavy'; // 강타/처형급 한 방
-  return 'slash';
-}
-
 interface ActiveFx {
-  kind: FxKind;
+  spec: PixelFxSpec;
   targets: number[];
   id: number;
 }
@@ -166,13 +156,13 @@ export default function GamePage() {
   }, []);
 
   /** 이펙트 재생 (일정 시간 뒤 자동 소멸) */
-  const playFx = useCallback((kind: FxKind, targets: number[]) => {
+  const playFx = useCallback((spec: PixelFxSpec, targets: number[]) => {
     if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
-    setFx({ kind, targets, id: Date.now() });
+    setFx({ spec, targets, id: Date.now() });
     fxTimerRef.current = setTimeout(() => {
       setFx(null);
       setDamageMap({});
-    }, 1100);
+    }, 1500);
   }, []);
 
   /** 몬스터 HP 변화량 -> 플로팅 데미지 */
@@ -321,12 +311,12 @@ export default function GamePage() {
 
     // 이펙트를 즉시 재생 (서버 응답과 무관하게 타격감 우선)
     if (slot) {
-      const kind = resolveFxKind(slot.skill);
+      const spec = skillFx(slot.skill);
       const aliveKeys = monsters.filter((m) => m.currentHp > 0).map((m) => m.key);
       const targets = slot.skill.target === 'EnemyAll'
         ? aliveKeys
         : [selectedTarget != null && aliveKeys.includes(selectedTarget) ? selectedTarget : aliveKeys[0]];
-      playFx(kind, targets.filter((t): t is number => t != null));
+      playFx(spec, targets.filter((t): t is number => t != null));
     }
 
     const targetsParam = selectedTarget != null ? [selectedTarget] : [];
@@ -376,7 +366,7 @@ export default function GamePage() {
 
     // 화염 폭탄류는 전체 화염 이펙트
     if (phase === 'BATTLE' && inv?.consumable.effectType === 'DAMAGE') {
-      playFx('fire', monsters.filter((m) => m.currentHp > 0).map((m) => m.key));
+      playFx(FIRE_BOMB_FX, monsters.filter((m) => m.currentHp > 0).map((m) => m.key));
     }
 
     const result = await useConsumable(inventorySlotId);
@@ -567,7 +557,7 @@ export default function GamePage() {
               <MonsterCard key={m.key} monster={m} keywords={keywords}
                 selected={selectedTarget === m.key}
                 onSelect={(key) => setSelectedTarget(key)}
-                fxKind={fx && fx.targets.includes(m.key) ? fx.kind : null}
+                fx={fx && fx.targets.includes(m.key) ? fx.spec : null}
                 fxId={fx?.id}
                 damage={damageMap[m.key] ?? null} />
             ))}

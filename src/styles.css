@@ -802,11 +802,6 @@ input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(126, 87, 1
 
 /* ===================== 전투 이펙트 (VFX) ===================== */
 
-.fx-overlay {
-  position: absolute; inset: 0; pointer-events: none;
-  overflow: hidden; z-index: 4; border-radius: 8px;
-}
-.fx-overlay i { display: block; }
 
 /* 피격 시 카드 번쩍임 + 내용 흔들림 (카드 자체 등장 애니메이션과 충돌 방지) */
 .monster-card.being-hit {
@@ -827,121 +822,6 @@ input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(126, 87, 1
   100% { transform: translate(0, 0); }
 }
 
-/* 참격 (출혈/기본) */
-.fx-slash {
-  position: absolute; top: 50%; left: 50%;
-  width: 150%; height: 4px;
-  background: linear-gradient(90deg, transparent, #ffffff 32%, #ff8a80 62%, transparent);
-  box-shadow: 0 0 14px rgba(255, 255, 255, .85);
-  animation: slashCut .42s ease-out forwards;
-}
-@keyframes slashCut {
-  0% { transform: translate(-50%, -50%) rotate(-42deg) scaleX(0); opacity: 1; }
-  55% { transform: translate(-50%, -50%) rotate(-42deg) scaleX(1.1); opacity: 1; }
-  100% { transform: translate(-50%, -50%) rotate(-42deg) scaleX(1.15); opacity: 0; }
-}
-.fx-slash.second { animation-name: slashCut2; animation-delay: .13s; opacity: 0; }
-@keyframes slashCut2 {
-  0% { transform: translate(-50%, -50%) rotate(38deg) scaleX(0); opacity: 1; }
-  55% { transform: translate(-50%, -50%) rotate(38deg) scaleX(1.1); opacity: 1; }
-  100% { transform: translate(-50%, -50%) rotate(38deg) scaleX(1.15); opacity: 0; }
-}
-
-/* 강타/처형 (묵직한 내려찍기 + 충격파) */
-.fx-slash.heavy {
-  height: 8px;
-  background: linear-gradient(90deg, transparent, #ffd27d 30%, #ff5e4d 62%, transparent);
-  box-shadow: 0 0 20px rgba(255, 180, 80, .9);
-  animation-name: slashHeavy; animation-duration: .5s;
-}
-@keyframes slashHeavy {
-  0% { transform: translate(-50%, -50%) rotate(-78deg) scaleX(0); opacity: 1; }
-  50% { transform: translate(-50%, -50%) rotate(-78deg) scaleX(1.15); opacity: 1; }
-  100% { transform: translate(-50%, -50%) rotate(-78deg) scaleX(1.2); opacity: 0; }
-}
-.fx-shockwave {
-  position: absolute; top: 50%; left: 50%;
-  width: 18px; height: 18px;
-  border: 3px solid rgba(255, 210, 125, .95); border-radius: 50%;
-  transform: translate(-50%, -50%);
-  animation: shockwave .55s ease-out forwards; animation-delay: .16s;
-  opacity: 0;
-}
-@keyframes shockwave {
-  0% { width: 18px; height: 18px; opacity: 1; border-width: 4px; }
-  100% { width: 180px; height: 180px; opacity: 0; border-width: 1px; }
-}
-
-/* 화염 (화상 계열 / 화염 폭탄) */
-.fx-fire {
-  position: absolute; top: 50%; left: 50%;
-  width: 30px; height: 30px; border-radius: 50%;
-  background: radial-gradient(circle, #fff3c4 0%, #ffb14e 34%, #ff5e2f 64%, transparent 76%);
-  transform: translate(-50%, -50%);
-  filter: blur(1px);
-  animation: fireBurst .68s ease-out forwards;
-}
-@keyframes fireBurst {
-  0% { transform: translate(-50%, -50%) scale(.25); opacity: 0; }
-  22% { opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(5.2); opacity: 0; }
-}
-.fx-fire-spark {
-  position: absolute; top: 50%; left: 50%;
-  width: 5px; height: 5px; border-radius: 50%;
-  background: #ffd27d;
-  box-shadow: 22px -20px 0 #ff9a3d, -24px -12px 0 #ffb14e, 14px 22px 0 #ff7a2f, -18px 18px 0 #ffd27d, 2px -28px 0 #ff8c42;
-  transform: translate(-50%, -50%);
-  animation: sparkScatter .75s ease-out forwards; animation-delay: .1s;
-  opacity: 0;
-}
-@keyframes sparkScatter {
-  0% { transform: translate(-50%, -50%) scale(.5); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
-}
-
-/* 맹독 (독 계열) */
-.fx-poison {
-  position: absolute; top: 50%; left: 50%;
-  width: 30px; height: 30px; border-radius: 50%;
-  background: radial-gradient(circle, #d4ffb0 0%, #6fbf4f 40%, #2e7d32 68%, transparent 78%);
-  transform: translate(-50%, -50%);
-  filter: blur(1px);
-  animation: poisonSplash .7s ease-out forwards;
-}
-@keyframes poisonSplash {
-  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
-  28% { opacity: .95; }
-  100% { transform: translate(-50%, -50%) scale(3.8); opacity: 0; }
-}
-.fx-poison-drip {
-  position: absolute; top: 36%; left: 50%;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: #7ed957;
-  box-shadow: -18px 8px 0 #5fae43, 16px 4px 0 #8fe36a, -6px 18px 0 #4c9636;
-  transform: translate(-50%, 0);
-  animation: dripFall .85s ease-in forwards; animation-delay: .18s;
-  opacity: 0;
-}
-@keyframes dripFall {
-  0% { transform: translate(-50%, 0); opacity: .95; }
-  100% { transform: translate(-50%, 52px); opacity: 0; }
-}
-
-/* 기절 (별이 빙글빙글) */
-.fx-stun {
-  position: absolute; top: 8px; left: 50%;
-  transform: translateX(-50%);
-  color: #ffe98a; font-size: 17px; letter-spacing: 5px;
-  text-shadow: 0 0 12px rgba(255, 235, 120, .95);
-  animation: stunSpin 1s ease-out forwards;
-  font-style: normal;
-}
-@keyframes stunSpin {
-  0% { opacity: 0; transform: translateX(-50%) rotate(0deg) scale(.5); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(-50%) rotate(210deg) scale(1.25); }
-}
 
 /* 플로팅 데미지 숫자 */
 .dmg-float {
@@ -1425,7 +1305,6 @@ input[type="checkbox"] { box-shadow: none; }
 .monster-intent { border-width: 2px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; }
 .monster-intent.heavy { animation: starBlink .7s steps(2, jump-none) infinite; background: #3a1012; }
 .monster-atkdef { display: inline-flex; align-items: center; gap: 3px; }
-.fx-stun { display: flex; gap: 2px; }
 .dead-mark { text-shadow: none; }
 
 .skill-btn { font-size: 13px; }
