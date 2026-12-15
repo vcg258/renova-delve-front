@@ -24,20 +24,26 @@ function intentLabel(monster: BattleMonster): { icon: string; text: string; clas
 
 const DEATH_FX: PixelFxSpec = { name: 'poof' };
 
+/** 재생 중인 이펙트 하나. id가 같으면 같은 재생이다 */
+export interface PlayingFx {
+  spec: PixelFxSpec;
+  id: number;
+}
+
 interface Props {
   monster: BattleMonster;
   selected: boolean;
   onSelect: (key: number) => void;
   /** 이번 턴 이 몬스터에게 재생 중인 스킬 이펙트 */
-  fx?: PixelFxSpec | null;
-  fxId?: number;
+  /** 이 몬스터에게 재생 중인 스킬 이펙트. 앞 이펙트가 끝나기 전에 다음 스킬을 쓰면 겹쳐서 재생한다 */
+  effects?: PlayingFx[];
   /** 이번 턴 받은 피해량 (플로팅 데미지) */
   damage?: number | null;
   /** 전투 키워드 설명 (서버 GET /api/game/keywords). 없으면 칩에 이름만 쓴다 */
   keywords?: Record<string, BattleKeyword>;
 }
 
-export default function MonsterCard({ monster, selected, onSelect, fx, fxId, damage, keywords = {} }: Props) {
+export default function MonsterCard({ monster, selected, onSelect, effects = [], damage, keywords = {} }: Props) {
   const label = (key: string) => keywords[key]?.label ?? FALLBACK_LABEL[key] ?? key;
   const dead = monster.currentHp <= 0;
   const hpPercent = Math.max(0, Math.min(100, (monster.currentHp / monster.maxHp) * 100));
@@ -54,7 +60,7 @@ export default function MonsterCard({ monster, selected, onSelect, fx, fxId, dam
 
   return (
     <button
-      className={`monster-card ${typeClass} ${selected ? 'selected' : ''} ${dead ? 'dead' : ''} ${fx ? 'being-hit' : ''}`}
+      className={`monster-card ${typeClass} ${selected ? 'selected' : ''} ${dead ? 'dead' : ''} ${effects.length > 0 ? 'being-hit' : ''}`}
       onClick={() => !dead && onSelect(monster.key)}
       disabled={dead}
       title={monster.description}
@@ -64,9 +70,9 @@ export default function MonsterCard({ monster, selected, onSelect, fx, fxId, dam
         <div className={`monster-portrait ${typeClass}`}>
           <PixelSprite sprite={monsterSprite(monster.name)} size={monster.monsterType === 2 ? 80 : 64} className="monster-sprite" title={monster.name} />
         </div>
-        {(fx || poofId > 0) && (
+        {(effects.length > 0 || poofId > 0) && (
           <span className="pixel-fx-anchor">
-            {fx && <PixelFx key={`fx-${fxId}`} {...fx} />}
+            {effects.map((e) => <PixelFx key={`fx-${e.id}`} {...e.spec} />)}
             {poofId > 0 && <PixelFx key={`poof-${poofId}`} {...DEATH_FX} />}
           </span>
         )}
@@ -99,7 +105,7 @@ export default function MonsterCard({ monster, selected, onSelect, fx, fxId, dam
 
       {/* ===== 플로팅 데미지 ===== */}
       {damage != null && damage > 0 && (
-        <span className={`dmg-float ${damage >= 60 ? 'big' : ''}`} key={`d-${fxId}-${damage}`}>
+        <span className={`dmg-float ${damage >= 60 ? 'big' : ''}`} key={`d-${effects[effects.length - 1]?.id}-${damage}`}>
           -{damage}
         </span>
       )}
