@@ -3,9 +3,9 @@ export { createFrame, clearFrame, createFx, composite } from "./core/index.js";
 
 import * as doubleSlash from "./fx/melee/double-slash.js";
 import * as critHit from "./fx/impacts/crit-hit.js";
-import * as burning from "./fx/status/burning.js";
-import * as poisoned from "./fx/status/poisoned.js";
+import * as smallExplosion from "./fx/explosions/small-explosion.js";
+import * as poisonCloud from "./fx/nature/poison-cloud.js";
 import * as stunned from "./fx/status/stunned.js";
 import * as poof from "./fx/spawn/poof.js";
 
-export const EFFECTS = { doubleSlash, critHit, burning, poisoned, stunned, poof };
+export const EFFECTS = { doubleSlash, critHit, smallExplosion, poisonCloud, stunned, poof };

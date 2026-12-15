@@ -5,7 +5,7 @@
 - 기준 커밋: `5294518ce7c72e48b6100a744596e0acf57f2826`
 - 라이선스: MIT (`LICENSE`). 일부 코드의 원저작 표시는 `NOTICE.md`
 - 복사한 것: `src/core/*` 전부, `src/fx`의 효과 6개와 그 효과들이 쓰는 `_lib.js`
-  - `melee/double-slash`, `impacts/crit-hit`, `status/burning`, `status/poisoned`, `status/stunned`, `spawn/poof`
+  - `melee/double-slash`, `impacts/crit-hit`, `explosions/small-explosion`, `nature/poison-cloud`, `status/stunned`, `spawn/poof`
 - 복사하지 않은 것: 갤러리와 그 글꼴(MIT가 아니다), 도구(`tools/`), 나머지 효과
 
 이 폴더의 `.js` 파일은 고치지 않는다. 화면에서 쓰는 쪽은 `effects.js`(효과 목록)와 `components/PixelFx.tsx`다.

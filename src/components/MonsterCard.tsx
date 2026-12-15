@@ -4,7 +4,7 @@ import PixelSprite from './PixelSprite';
 import Px from './Px';
 import HoverTip from './HoverTip';
 import { monsterSprite } from '../utils/sprites';
-import PixelFx, { type PixelFxName } from './PixelFx';
+import PixelFx, { type PixelFxSpec } from './PixelFx';
 
 const TYPE_LABEL = ['일반', '엘리트', '보스'];
 /** 설명을 아직 받지 못했을 때(또는 받지 못했을 때) 칩에 쓰는 이름. 규칙 설명은 서버가 준다 */
@@ -24,14 +24,31 @@ function intentLabel(monster: BattleMonster): { icon: string; text: string; clas
 
 export type FxKind = 'slash' | 'heavy' | 'fire' | 'poison' | 'stun';
 
-/** 스킬 이펙트 종류 -> pixelfx 효과 */
-const PIXEL_FX: Record<FxKind, PixelFxName> = {
-  slash: 'doubleSlash',
-  heavy: 'critHit',
-  fire: 'burning',
-  poison: 'poisoned',
-  stun: 'stunned',
+/**
+ * 스킬 이펙트 종류 -> pixelfx 효과.
+ * 색은 게임 팔레트에 맞춘다: 베기는 플레이어의 칼날(금빛·상아), 화상은 마계의 붉은빛, 독은 바닥을 기는 독기.
+ * 길게 이어지는 효과는 전투 박자(행동 하나에 1초 안팎)에 맞게 끊는다.
+ */
+const PIXEL_FX: Record<FxKind, PixelFxSpec> = {
+  slash: {
+    name: 'doubleSlash',
+    // 기준점이 휘두르는 쪽이라 칼날이 교차하는 자리를 몬스터 위로 옮긴다
+    offsetX: -62,
+    options: { palette: ['#2a1a08', '#5c3a10', '#8a6418', '#c9a03a', '#e8c860', '#f6e6a8', '#ffffff'] },
+  },
+  heavy: { name: 'critHit' },
+  fire: {
+    name: 'smallExplosion',
+    maxSeconds: 1.2,
+    options: { size: 0.45, stone: '#3a1412', palette: ['#2a0a08', '#7d1f1a', '#c0302a', '#e0483c', '#ff7a4a', '#ffb070', '#ffe0b0', '#ffffff'] },
+  },
+  // 바닥을 기는 독기. 넓게 퍼지는 효과라 폭을 줄인다
+  poison: { name: 'poisonCloud', maxSeconds: 1.2, options: { spread: 0.45 } },
+  // 별은 머리 위를 돈다. pixelfx 인물보다 우리 스프라이트가 커서 머리 높이만큼 올린다
+  stun: { name: 'stunned', maxSeconds: 1.1, offsetY: 18 },
 };
+
+const DEATH_FX: PixelFxSpec = { name: 'poof' };
 
 /** 시험 중: 주소에 ?cssfx 를 붙이면 예전 CSS 이펙트로 본다 (비교용) */
 const USE_PIXEL_FX = typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('cssfx');
@@ -78,8 +95,8 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
         </div>
         {USE_PIXEL_FX && (fxKind || poofId > 0) && (
           <span className="pixel-fx-anchor">
-            {fxKind && <PixelFx key={`fx-${fxId}`} name={PIXEL_FX[fxKind]} />}
-            {poofId > 0 && <PixelFx key={`poof-${poofId}`} name="poof" />}
+            {fxKind && <PixelFx key={`fx-${fxId}`} {...PIXEL_FX[fxKind]} />}
+            {poofId > 0 && <PixelFx key={`poof-${poofId}`} {...DEATH_FX} />}
           </span>
         )}
       </div>
