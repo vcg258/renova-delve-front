@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { GuideProvider } from './context/GuideContext';
@@ -14,6 +15,9 @@ import AdminPage from './pages/AdminPage';
 import LegalPage from './pages/LegalPage';
 import RecoveryPage from './pages/RecoveryPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+
+// 개발 서버에서만 여는 전투 이펙트 미리보기. 운영 빌드에서는 import.meta.env.DEV가 false라 코드째 빠진다
+const FxPreviewPage = import.meta.env.DEV ? lazy(() => import('./dev/FxPreviewPage')) : null;
 import ErrorBoundary from './components/ErrorBoundary';
 import AtmosphereFX from './components/AtmosphereFX';
 import type { ReactNode } from 'react';
@@ -47,6 +51,9 @@ export default function App() {
             <Route path="/recover" element={<RecoveryPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             {/* 약관·처리방침은 가입 전에도 볼 수 있어야 하므로 로그인 없이 공개 */}
+            {FxPreviewPage && (
+              <Route path="/dev/fx" element={<Suspense fallback={null}><FxPreviewPage /></Suspense>} />
+            )}
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="/" element={<Protected><HomePage /></Protected>} />
