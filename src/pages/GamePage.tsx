@@ -141,6 +141,8 @@ export default function GamePage() {
   useEffect(() => resetScene, []);
   const [selectedTarget, setSelectedTarget] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // 상태값 busy는 다음 렌더링 전까지 바뀌지 않아, 빠르게 두 번 누르면 요청이 둘 다 나간다. 그래서 ref로도 막는다
+  const busyRef = useRef(false);
   const [advancing, setAdvancing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [advanceMsg, setAdvanceMsg] = useState(ADVANCE_MESSAGES[0]);
@@ -170,6 +172,12 @@ export default function GamePage() {
     // 피해 숫자는 마지막 행동 기준으로 한 번만 지운다
     if (damageTimerRef.current) clearTimeout(damageTimerRef.current);
     damageTimerRef.current = setTimeout(() => setDamageMap({}), FX_MS);
+    return id;
+  }, []);
+
+  /** 서버가 행동을 거절했을 때 미리 띄운 이펙트를 거둔다 */
+  const cancelFx = useCallback((id: number) => {
+    setFxList((list) => list.filter((f) => f.id !== id));
   }, []);
 
   /** 몬스터 HP 변화량 -> 플로팅 데미지 */
@@ -231,7 +239,8 @@ export default function GamePage() {
   }, [phase, reward, shop.length, resync]);
 
   const guard = async (fn: () => Promise<void>) => {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -240,6 +249,7 @@ export default function GamePage() {
       setError(errorMessage(err));
       await resync().catch(() => {});
     } finally {
+      busyRef.current = false;
       setBusy(false);
       setAdvancing(false);
     }
@@ -316,18 +326,26 @@ export default function GamePage() {
     const before = monsters;
     const prevHp = status?.characterDTO?.currentHp ?? 0;
 
-    // 이펙트를 즉시 재생 (서버 응답과 무관하게 타격감 우선)
+    // 이펙트를 즉시 재생해 타격감을 살리고, 서버가 거절하면 거둔다
+    let fxId: number | null = null;
     if (slot) {
       const spec = skillFx(slot.skill);
       const aliveKeys = monsters.filter((m) => m.currentHp > 0).map((m) => m.key);
       const targets = slot.skill.target === 'EnemyAll'
         ? aliveKeys
         : [selectedTarget != null && aliveKeys.includes(selectedTarget) ? selectedTarget : aliveKeys[0]];
-      playFx(spec, targets.filter((t): t is number => t != null));
+      fxId = playFx(spec, targets.filter((t): t is number => t != null));
     }
 
     const targetsParam = selectedTarget != null ? [selectedTarget] : [];
-    handleTurnResult(await useSkill(slotId, targetsParam), before, prevHp);
+    let result: TurnResult;
+    try {
+      result = await useSkill(slotId, targetsParam);
+    } catch (err) {
+      if (fxId != null) cancelFx(fxId);
+      throw err;
+    }
+    handleTurnResult(result, before, prevHp);
   });
 
   const takeGuard = () => guard(async () => {
@@ -371,12 +389,19 @@ export default function GamePage() {
     const before = monsters;
     const prevHp = status?.characterDTO?.currentHp ?? 0;
 
-    // 화염 폭탄류는 전체 화염 이펙트
+    // 화염 폭탄류는 전체 화염 이펙트 (서버가 거절하면 거둔다)
+    let fxId: number | null = null;
     if (phase === 'BATTLE' && inv?.consumable.effectType === 'DAMAGE') {
-      playFx(FIRE_BOMB_FX, monsters.filter((m) => m.currentHp > 0).map((m) => m.key));
+      fxId = playFx(FIRE_BOMB_FX, monsters.filter((m) => m.currentHp > 0).map((m) => m.key));
     }
 
-    const result = await useConsumable(inventorySlotId);
+    let result: TurnResult;
+    try {
+      result = await useConsumable(inventorySlotId);
+    } catch (err) {
+      if (fxId != null) cancelFx(fxId);
+      throw err;
+    }
     if (phase === 'BATTLE') {
       handleTurnResult(result, before, prevHp);
     } else {
