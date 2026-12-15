@@ -1967,3 +1967,15 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 .email-verifier-row input { flex: 1 1 120px; min-width: 0; }
 .email-verifier-row input:not(:placeholder-shown) { letter-spacing: 4px; }
 .email-verifier-row button { flex: 0 0 auto; }
+
+/* ===== pixelfx 전투 이펙트 (시험) =====
+   초상화 아래 가운데를 효과의 기준점(발밑)으로 삼는다. 카드 밖으로 넘쳐도 되게 잘라내지 않는다 */
+.monster-portrait-frame { position: relative; align-self: center; }
+.pixel-fx-anchor {
+  position: absolute; left: 50%; bottom: 8px; width: 0; height: 0;
+  z-index: 6; pointer-events: none;
+}
+.pixel-fx {
+  position: absolute; left: 0; bottom: 0;
+  image-rendering: pixelated;
+}

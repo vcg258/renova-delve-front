@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from 'react';
 import type { BattleKeyword, BattleMonster } from '../api/types';
 import PixelSprite from './PixelSprite';
 import Px from './Px';
 import HoverTip from './HoverTip';
 import { monsterSprite } from '../utils/sprites';
+import PixelFx, { type PixelFxName } from './PixelFx';
 
 const TYPE_LABEL = ['일반', '엘리트', '보스'];
 /** 설명을 아직 받지 못했을 때(또는 받지 못했을 때) 칩에 쓰는 이름. 규칙 설명은 서버가 준다 */
@@ -21,6 +23,18 @@ function intentLabel(monster: BattleMonster): { icon: string; text: string; clas
 }
 
 export type FxKind = 'slash' | 'heavy' | 'fire' | 'poison' | 'stun';
+
+/** 스킬 이펙트 종류 -> pixelfx 효과 */
+const PIXEL_FX: Record<FxKind, PixelFxName> = {
+  slash: 'doubleSlash',
+  heavy: 'critHit',
+  fire: 'burning',
+  poison: 'poisoned',
+  stun: 'stunned',
+};
+
+/** 시험 중: 주소에 ?cssfx 를 붙이면 예전 CSS 이펙트로 본다 (비교용) */
+const USE_PIXEL_FX = typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('cssfx');
 
 interface Props {
   monster: BattleMonster;
@@ -42,6 +56,14 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
   const typeClass = monster.monsterType === 2 ? 'boss' : monster.monsterType === 1 ? 'elite' : '';
   const intent = intentLabel(monster);
 
+  // 이 카드가 보는 동안 쓰러지면 연기와 함께 사라지는 효과를 한 번 재생한다
+  const wasDead = useRef(dead);
+  const [poofId, setPoofId] = useState(0);
+  useEffect(() => {
+    if (dead && !wasDead.current) setPoofId((id) => id + 1);
+    wasDead.current = dead;
+  }, [dead]);
+
   return (
     <button
       className={`monster-card ${typeClass} ${selected ? 'selected' : ''} ${dead ? 'dead' : ''} ${fxKind ? 'being-hit' : ''}`}
@@ -49,8 +71,17 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
       disabled={dead}
       title={monster.description}
     >
-      <div className={`monster-portrait ${typeClass}`}>
-        <PixelSprite sprite={monsterSprite(monster.name)} size={monster.monsterType === 2 ? 80 : 64} className="monster-sprite" title={monster.name} />
+      {/* 초상화는 내용을 잘라내므로, 이펙트는 잘라내지 않는 바깥 틀에 붙인다 */}
+      <div className="monster-portrait-frame">
+        <div className={`monster-portrait ${typeClass}`}>
+          <PixelSprite sprite={monsterSprite(monster.name)} size={monster.monsterType === 2 ? 80 : 64} className="monster-sprite" title={monster.name} />
+        </div>
+        {USE_PIXEL_FX && (fxKind || poofId > 0) && (
+          <span className="pixel-fx-anchor">
+            {fxKind && <PixelFx key={`fx-${fxId}`} name={PIXEL_FX[fxKind]} />}
+            {poofId > 0 && <PixelFx key={`poof-${poofId}`} name="poof" />}
+          </span>
+        )}
       </div>
       <div className="monster-head">
         <span className="monster-name">{monster.name}</span>
@@ -79,7 +110,7 @@ export default function MonsterCard({ monster, selected, onSelect, fxKind, fxId,
       </div>
 
       {/* ===== 스킬 이펙트 오버레이 ===== */}
-      {fxKind && (
+      {!USE_PIXEL_FX && fxKind && (
         <span className="fx-overlay" key={fxId}>
           {fxKind === 'slash' && (<><i className="fx-slash" /><i className="fx-slash second" /></>)}
           {fxKind === 'heavy' && (<><i className="fx-shockwave" /><i className="fx-slash heavy" /></>)}
