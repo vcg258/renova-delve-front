@@ -67,7 +67,7 @@ const PAGES: Page[] = [
     shot: (
       <div className="tutorial-monsters">
         {SAMPLE_MONSTERS.map((m) => (
-          <MonsterCard key={m.key} monster={m} selected={m.key === 1} onSelect={() => {}} fxKind={null} damage={null} />
+          <MonsterCard key={m.key} monster={m} selected={m.key === 1} onSelect={() => {}} fx={null} damage={null} />
         ))}
       </div>
     ),

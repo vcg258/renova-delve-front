@@ -23,7 +23,7 @@ const KEYWORDS: Record<string, BattleKeyword> = Object.fromEntries([
 ].map(([key, label, description]) => [key, { key, label, description }]));
 
 const render = (m: BattleMonster, keywords: Record<string, BattleKeyword> | undefined = KEYWORDS) => renderToStaticMarkup(
-  <MonsterCard monster={m} selected={false} onSelect={() => {}} fxKind={null} fxId={undefined} damage={null} keywords={keywords} />,
+  <MonsterCard monster={m} selected={false} onSelect={() => {}} fx={null} fxId={undefined} damage={null} keywords={keywords} />,
 );
 
 describe('MonsterCard 상태이상 말풍선', () => {
