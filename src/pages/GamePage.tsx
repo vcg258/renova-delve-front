@@ -141,6 +141,9 @@ export default function GamePage() {
   useEffect(() => resetScene, []);
   const [selectedTarget, setSelectedTarget] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // 모바일 전투 화면에서 서사를 접어 둘지 (새 서사가 오면 다시 접는다)
+  const [storyOpen, setStoryOpen] = useState(false);
+  useEffect(() => setStoryOpen(false), [story]);
   // 상태값 busy는 다음 렌더링 전까지 바뀌지 않아, 빠르게 두 번 누르면 요청이 둘 다 나간다. 그래서 ref로도 막는다
   const busyRef = useRef(false);
   const [advancing, setAdvancing] = useState(false);
@@ -539,9 +542,16 @@ export default function GamePage() {
         )}
       </div>
 
-      <div className="story-panel ornate animate-in">
+      <div className={`story-panel ornate animate-in ${phase === 'BATTLE' && !storyOpen ? 'folded' : ''}`}>
         <div className="corner tl" /><div className="corner tr" /><div className="corner bl" /><div className="corner br" />
         <TypewriterText text={story} />
+        {/* 모바일 전투에서만 보인다: 서사를 접어 몬스터와 스킬을 한 화면에 둔다 */}
+        {phase === 'BATTLE' && (
+          <button type="button" className="story-toggle" aria-expanded={storyOpen}
+            onClick={() => setStoryOpen((open) => !open)}>
+            {storyOpen ? '서사 접기' : '서사 펼치기'}
+          </button>
+        )}
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}

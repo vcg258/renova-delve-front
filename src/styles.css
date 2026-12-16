@@ -1858,3 +1858,65 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   position: absolute; left: 0; bottom: 0;
   image-rendering: pixelated;
 }
+
+/* ===== 모바일 편의 =====
+   전투 한 턴이 스크롤 없이 끝나게 한다: 서사는 접고, 기록은 줄이고, 스킬 줄은 화면 아래에 붙인다 */
+.story-toggle { display: none; }
+@media (max-width: 640px) {
+  .status-bar { padding: 8px 12px; gap: 6px; margin-bottom: 10px; }
+
+  .story-panel { padding: 16px 18px; margin-bottom: 12px; min-height: 0; }
+  .story-panel.folded .story-text {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .story-panel.folded .cursor { display: none; }
+  .story-toggle {
+    display: block; margin: 4px 0 -6px auto; min-height: 36px; padding: 6px 10px;
+    background: none; border: 0; box-shadow: none; color: var(--gold); font-size: 12px;
+  }
+
+  .battle-log { height: 84px; padding: 8px 12px; font-size: 12px; }
+
+  /* 성향·가호·시너지 칩: 줄을 나누지 않고 한 덩어리로 줄바꿈 */
+  .trait-panel { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 12px; margin-bottom: 10px; }
+  .trait-row { display: contents; }
+  .node-banner { margin: 4px 0 8px; }
+
+  /* 몬스터: 여럿이면 옆으로 나란히 (세로로 쌓이면 스킬 줄과 오가며 스크롤해야 한다) */
+  .monster-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    justify-content: center; gap: 6px;
+  }
+  .monster-card { width: auto; min-width: 0; padding: 8px; gap: 4px; }
+  .monster-row > .monster-card:only-child { justify-self: center; width: min(100%, 220px); }
+  .monster-portrait { width: 68px; height: 68px; }
+  .monster-portrait.boss { width: 88px; height: 88px; }
+  .monster-head { flex-direction: column; align-items: flex-start; gap: 0; }
+  .monster-name { font-size: 12.5px; line-height: 1.3; word-break: keep-all; }
+  .monster-type { font-size: 10.5px; }
+  .monster-stats { flex-wrap: wrap; gap: 0 6px; font-size: 11px; }
+  .monster-intent { font-size: 11px; padding: 3px 4px; line-height: 1.35; }
+
+  /* 스킬 줄: 전투 패널 안에서 화면 아래에 붙는다 (전투가 끝나면 함께 사라진다) */
+  .battle-panel .skill-bar {
+    position: sticky; bottom: 0; z-index: 35;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    margin: 0 -12px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: var(--bg-deep); border-top: 2px solid var(--border);
+    max-height: 48vh; overflow-y: auto;
+  }
+  .battle-panel .skill-btn { min-width: 0; min-height: 64px; padding: 6px 2px; gap: 1px; }
+  .battle-panel .skill-name { font-size: 12px; line-height: 1.25; word-break: keep-all; text-align: center; }
+  .battle-panel .skill-meta { font-size: 10.5px; }
+
+  /* 안내자 버튼: 작게, 전투 중에는 스킬 줄을 가리지 않게 숨긴다 */
+  .guide-chat { right: 12px; bottom: 12px; }
+  .guide-toggle { width: 52px; height: 52px; }
+  body:has(.battle-panel) .guide-chat { display: none; }
+
+  /* 손가락으로 누르기 쉬운 크기 (글줄 속 링크) */
+  .legal-links { flex-wrap: wrap; row-gap: 0; }
+  .legal-links a, .link-btn, .kingdom-help summary {
+    display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap;
+  }
+}
