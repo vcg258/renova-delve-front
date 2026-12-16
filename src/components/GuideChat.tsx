@@ -123,7 +123,7 @@ export default function GuideChat({ phase }: Props) {
               도움이 필요한가, 모험가여?
             </button>
           )}
-          <button className="guide-toggle" onClick={() => setOpen(true)} title="AI 안내자에게 물어보기">
+          <button className="guide-toggle" onClick={() => setOpen(true)} title="AI 안내자에게 물어보기" aria-label="AI 안내자에게 물어보기">
             <Px s="candle" size={32} />
             <span className="guide-toggle-label">안내자</span>
           </button>
