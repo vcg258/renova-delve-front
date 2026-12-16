@@ -1920,3 +1920,36 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
     display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap;
   }
 }
+
+/* ===================== 모바일 편의 2 ===================== */
+
+/* 인벤토리: 아이콘이 이름 위로 줄바꿈되지 않게 */
+.inventory-list li .pixel-sprite { display: inline-block; vertical-align: middle; }
+
+@media (max-width: 640px) {
+  /* iOS는 16px보다 작은 입력칸에 포커스가 가면 화면을 확대한다 */
+  input, textarea, select, .guide-input input { font-size: 16px; }
+
+  /* 안내자 버튼: 글자를 빼고 촛불만 (좁은 버튼에서 "안내자"가 세로로 쪼개졌다) */
+  .guide-toggle { width: 44px; height: 44px; }
+  .guide-toggle .guide-toggle-label { display: none; }
+
+  /* 전리품·상점·갈림길·모닥불 카드: 아이콘을 왼쪽에 두고 가로로 (세로 카드는 한 장이 화면의 1/4을 차지했다) */
+  .reward-card, .shop-card {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px;
+    align-items: center; padding: 10px 12px;
+  }
+  .reward-card > *, .shop-card > * { grid-column: 2; }
+  .reward-card > .card-icon, .shop-card > .card-icon { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+  .reward-card .card-icon .pixel-sprite, .shop-card .card-icon .pixel-sprite { width: 40px !important; height: 40px !important; }
+  .shop-card > .buy-btn { grid-column: 1 / -1; margin-top: 6px; }
+  .path-card {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; row-gap: 2px;
+    align-items: center; padding: 10px 12px; text-align: left;
+  }
+  .path-card > * { grid-column: 2; }
+  .path-card > .path-icon { grid-column: 1; grid-row: 1 / span 2; }
+
+  /* 내 정보의 작은 버튼 */
+  .profile-page .mini { min-height: 40px; }
+}

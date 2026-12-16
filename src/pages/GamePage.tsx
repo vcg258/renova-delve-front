@@ -143,6 +143,8 @@ export default function GamePage() {
   const [busy, setBusy] = useState(false);
   // 모바일 전투 화면에서 서사를 접어 둘지 (새 서사가 오면 다시 접는다)
   const [storyOpen, setStoryOpen] = useState(false);
+  // 조우는 서사를 읽어야 고를 수 있어 접지 않는다
+  const storyFoldable = phase !== 'ENCOUNTER';
   useEffect(() => setStoryOpen(false), [story]);
   // 상태값 busy는 다음 렌더링 전까지 바뀌지 않아, 빠르게 두 번 누르면 요청이 둘 다 나간다. 그래서 ref로도 막는다
   const busyRef = useRef(false);
@@ -542,11 +544,11 @@ export default function GamePage() {
         )}
       </div>
 
-      <div className={`story-panel ornate animate-in ${phase === 'BATTLE' && !storyOpen ? 'folded' : ''}`}>
+      <div className={`story-panel ornate animate-in ${storyFoldable && !storyOpen ? 'folded' : ''}`}>
         <div className="corner tl" /><div className="corner tr" /><div className="corner bl" /><div className="corner br" />
         <TypewriterText text={story} />
-        {/* 모바일 전투에서만 보인다: 서사를 접어 몬스터와 스킬을 한 화면에 둔다 */}
-        {phase === 'BATTLE' && (
+        {/* 모바일에서만 보인다: 이미 읽은 서사를 접어 고를 것을 먼저 보여 준다 */}
+        {storyFoldable && (
           <button type="button" className="story-toggle" aria-expanded={storyOpen}
             onClick={() => setStoryOpen((open) => !open)}>
             {storyOpen ? '서사 접기' : '서사 펼치기'}
@@ -676,7 +678,8 @@ export default function GamePage() {
       {/* ===== 인카운터 ===== */}
       {phase === 'ENCOUNTER' && encounter && (
         <div className="encounter-panel animate-in">
-          <p className="encounter-text">{encounter.text}</p>
+          {/* 서버는 보통 서사와 같은 문장을 보낸다(계약서만 다름). 같으면 위 서사 칸과 겹치므로 생략 */}
+          {encounter.text && encounter.text.trim() !== story.trim() && <p className="encounter-text">{encounter.text}</p>}
           <div className="choice-list">
             {encounter.choices.map((choice, i) => {
               const faction = FACTION_STYLE[encounter.factions?.[i] ?? ''];

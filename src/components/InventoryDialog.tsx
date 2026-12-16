@@ -71,9 +71,10 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
           {skills.length === 0 ? <p className="dim small">배운 스킬이 없다.</p> : (
             <ul className="inventory-list">
               {skills.map((slot) => (
-                <li key={slot.slotId} title={slot.skill.description}>
+                <li key={slot.slotId}>
                   <PixelSprite sprite={skillSprite(slot.skill)} size={16} /> {slot.skill.name}
                   <span className="dim small"> 쿨타임 {slot.skill.cooldown}턴</span>
+                  {slot.skill.description && <span className="inventory-desc small">{slot.skill.description}</span>}
                 </li>
               ))}
             </ul>
@@ -100,9 +101,10 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
           {consumables.length === 0 ? <p className="dim small">가진 소모품이 없다.</p> : (
             <ul className="inventory-list">
               {consumables.map((c) => (
-                <li key={c.consumable.consumableId} title={c.consumable.description}>
+                <li key={c.consumable.consumableId}>
                   <Px s={consumableSprite(c.consumable.effectType, c.consumable.name)} /> {c.consumable.name}
                   {c.count > 1 && <span className="stack-count">x{c.count}</span>}
+                  {c.consumable.description && <span className="inventory-desc small">{c.consumable.description}</span>}
                 </li>
               ))}
             </ul>
