@@ -662,7 +662,7 @@ export default function GamePage() {
                   <span className="skill-icon"><PixelSprite sprite={skillSprite(slot.skill)} size={32} /></span>
                   <span className="skill-name">{slot.skill.name}</span>
                   <span className="skill-meta">
-                    {use.blood && <Px s="drop" size={12} />}{use.meta}
+                    {use.blood && <Px s="drop" size={14} />}{use.meta}
                   </span>
                 </button>
               );
