@@ -1,5 +1,6 @@
 import { api } from './client';
 import type {
+  Faction,
   Achievement, BattleKeyword, CatalogTotals, ChronicleChapter, Difficulty, EncounterOutcome, Encyclopedia, GameHistory, GameSummary, GameView, ItemType, KingdomInfo, NodeInfo, PathChoice, RankingRow, RestChoice, RunReview, SetupOptions, ShopItem, StatusDTO, TurnResult, WraithInfo,
 } from './types';
 
@@ -15,6 +16,11 @@ export async function getBattleKeywords(): Promise<BattleKeyword[]> {
 /** 왕국의 저울: 지금의 정세 */
 export async function getKingdom(): Promise<KingdomInfo> {
   return (await api.get<KingdomInfo>('/game/kingdom')).data;
+}
+
+/** 메인 화면 배경: 마지막으로 끝난 원정에서 기운 세력 (없으면 null) */
+export async function getLastRunFaction(): Promise<Faction | null> {
+  return (await api.get<{ faction: Faction | null }>('/game/last-run')).data.faction ?? null;
 }
 
 /** 레노바 연대기 전체, 1장부터 */
