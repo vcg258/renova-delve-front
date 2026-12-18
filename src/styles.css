@@ -2151,3 +2151,26 @@ body:has(.home-page) .atmosphere .world-shade { background: rgba(12, 9, 20, .16)
 .home-page { padding-top: 4vh; }
 .home-page .home-header .subtitle, .home-page .home-header .dim { color: #ece2d0; }
 .home-sky { min-height: 14vh; }
+
+/* 세력별 특수 노드 (2026-12-19): 조우 판을 그 세계의 색으로 두르고, 열리는 순간 효과 하나 */
+.encounter-panel.special-panel {
+  --tone: var(--human);
+  width: min(620px, 100%); padding: 0 14px 16px;
+  background: rgba(12, 9, 18, .88); border: 2px solid var(--tone); box-shadow: 4px 4px 0 var(--ink);
+}
+.encounter-panel.special-panel.faction-heaven { --tone: var(--heaven-deep); }
+.encounter-panel.special-panel.faction-abyss { --tone: var(--abyss); }
+.encounter-panel.special-panel.faction-human { --tone: var(--human); }
+.special-stage {
+  position: relative; width: calc(100% + 28px); height: 110px; margin: 0 -14px -8px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 2px solid var(--tone);
+}
+.special-panel.faction-heaven .special-stage { background: linear-gradient(180deg, #3a3018 0%, rgba(12, 9, 18, 0) 100%); }
+.special-panel.faction-abyss .special-stage { background: linear-gradient(0deg, #3c0d10 0%, rgba(12, 9, 18, 0) 100%); }
+.special-panel.faction-human .special-stage { background: radial-gradient(circle at 50% 80%, #2c3644 0%, rgba(12, 9, 18, 0) 70%); }
+.special-panel .encounter-text { font-style: normal; }
+@media (max-width: 480px) {
+  .encounter-panel.special-panel { padding: 0 10px 12px; }
+  .special-stage { width: calc(100% + 20px); margin: 0 -10px -6px; height: 92px; }
+}
