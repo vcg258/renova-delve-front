@@ -36,7 +36,7 @@ describe('스킬 버튼', () => {
   });
 
   it('마계화면 쿨타임 스킬도 HP를 치르고 쓸 수 있다', () => {
-    expect(slotUse({ coolTime: 2 }, 'EnemySingle', 13, 50)).toEqual({ usable: true, meta: 'HP 13 치르고', blood: true });
+    expect(slotUse({ coolTime: 2 }, 'EnemySingle', 13, 50)).toEqual({ usable: true, meta: '-13', blood: true });
   });
 
   it('마계화라도 HP가 대가보다 적거나 같으면 막힌다', () => {

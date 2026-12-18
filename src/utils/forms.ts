@@ -66,7 +66,7 @@ export function slotUse(slot: { coolTime: number }, target: SkillDTO['target'], 
   currentHp: number): { usable: boolean; meta: string; blood: boolean } {
   if (slot.coolTime <= 0) return { usable: true, meta: target === 'EnemyAll' ? '전체' : '단일', blood: false };
   if (bloodPrice != null && currentHp > bloodPrice) {
-    return { usable: true, meta: `HP ${bloodPrice} 치르고`, blood: true };
+    return { usable: true, meta: `-${bloodPrice}`, blood: true };
   }
   return { usable: false, meta: `쿨 ${slot.coolTime}턴`, blood: false };
 }

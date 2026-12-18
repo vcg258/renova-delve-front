@@ -2053,7 +2053,7 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 
 /* 전투: 마계화로 쓸 수 있는 쿨타임 스킬, 천상화의 방어 */
 .skill-btn.blood { opacity: 1; border-color: var(--abyss-deep); }
-.skill-btn.blood .skill-meta { color: #ff8a7d; }
+.skill-btn.blood .skill-meta { color: #ff8a7d; display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
 .skill-btn.guard.seraph { border-color: var(--heaven-deep); }
 .skill-btn.guard.seraph .skill-meta { color: var(--heaven); }
 .log-line.form-log.faction-heaven { color: var(--heaven); }

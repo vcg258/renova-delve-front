@@ -657,11 +657,13 @@ export default function GamePage() {
                 <button key={slot.slotId}
                   className={`skill-btn ${slot.coolTime > 0 ? 'cooling' : ''} ${use.blood ? 'blood' : ''}`}
                   disabled={battleLocked || !use.usable}
-                  title={use.blood ? `쿨타임 ${slot.coolTime}턴이 남았다. 마계화로 HP를 치르고 쓴다. ${slot.skill.description ?? ''}` : slot.skill.description}
+                  title={use.blood ? `쿨타임 ${slot.coolTime}턴이 남았다. 마계화로 HP ${status.bloodPrice}을(를) 잃고 바로 쓴다. ${slot.skill.description ?? ''}` : slot.skill.description}
                   onClick={() => castSkill(slot.slotId)}>
                   <span className="skill-icon"><PixelSprite sprite={skillSprite(slot.skill)} size={32} /></span>
                   <span className="skill-name">{slot.skill.name}</span>
-                  <span className="skill-meta">{use.meta}</span>
+                  <span className="skill-meta">
+                    {use.blood && <Px s="drop" size={12} />}{use.meta}
+                  </span>
                 </button>
               );
             })}
