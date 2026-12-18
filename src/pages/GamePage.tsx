@@ -23,6 +23,8 @@ import HoverTip from '../components/HoverTip';
 import Dialog from '../components/Dialog';
 import InventoryDialog from '../components/InventoryDialog';
 import TutorialDialog from '../components/TutorialDialog';
+import PrologueDialog from '../components/PrologueDialog';
+import MissionLine from '../components/MissionLine';
 import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
@@ -83,6 +85,9 @@ interface PendingSkill {
 /** 이펙트를 화면에 두는 시간. 가장 긴 효과(maxSeconds 1.4초)보다 조금 길게 */
 const FX_MS = 1500;
 
+/** 프롤로그를 본 기기 표시 (localStorage) */
+const PROLOGUE_SEEN_KEY = 'rd.prologueSeen';
+
 interface ActiveFx {
   spec: PixelFxSpec;
   targets: number[];
@@ -116,9 +121,20 @@ export default function GamePage() {
   // 기본 안내: 계정마다 처음 한 번 자동으로 띄우고, 이후에는 원정 메뉴에서 다시 연다
   const { member, setMember } = useAuth();
   const [viewingTutorial, setViewingTutorial] = useState(false);
+  // 프롤로그: 이 기기에서 처음 원정 화면에 들어오면 한 번 띄운다(이미 플레이한 계정도 한 번은 본다). 기본 안내는 그 뒤에 이어진다
+  const [viewingPrologue, setViewingPrologue] = useState(false);
   useEffect(() => {
-    if (member && member.tutorialSeen === false) setViewingTutorial(true);
+    if (!member) return;
+    if (!localStorage.getItem(PROLOGUE_SEEN_KEY)) setViewingPrologue(true);
+    else if (member.tutorialSeen === false) setViewingTutorial(true);
   }, [member?.memberId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closePrologue = () => {
+    setViewingPrologue(false);
+    if (!localStorage.getItem(PROLOGUE_SEEN_KEY)) {
+      localStorage.setItem(PROLOGUE_SEEN_KEY, '1');
+      if (member?.tutorialSeen === false) setViewingTutorial(true);
+    }
+  };
   const closeTutorial = () => {
     setViewingTutorial(false);
     if (member && member.tutorialSeen === false) {
@@ -527,6 +543,8 @@ export default function GamePage() {
       {playerHitTick > 0 && <div className="player-hit-flash" key={`hit-${playerHitTick}`} />}
 
       <StatusBar status={status} />
+      {/* 전투 중에는 숨긴다: 적 카드와 스킬 줄이 한 화면에 들어와야 한다 */}
+      {phase !== 'BATTLE' && <MissionLine status={status} />}
 
       <div className="node-banner animate-in">
         <span className={`node-label ${isBossNode && phase === 'BATTLE' ? 'boss-label' : ''}`}>
@@ -833,6 +851,9 @@ export default function GamePage() {
           <button className="ghost" onClick={() => setViewingInventory(true)}>
             <Px s="pouch" /> 인벤토리
           </button>
+          <button className="ghost" onClick={() => setViewingPrologue(true)}>
+            <Px s="crown" /> 레노바의 이야기
+          </button>
           <button className="ghost" onClick={() => setViewingTutorial(true)}>
             <Px s="candle" /> 게임 안내
           </button>
@@ -871,6 +892,9 @@ export default function GamePage() {
 
       {/* ===== 기본 안내 (전투, 자원, 조우) ===== */}
       {viewingTutorial && <TutorialDialog onClose={closeTutorial} />}
+
+      {/* ===== 프롤로그: 왜 내려가는지, 기록자가 맡기는 임무 ===== */}
+      {viewingPrologue && <PrologueDialog onClose={closePrologue} />}
 
       {/* ===== 스킬 정리: 원하는 스킬을 버린다 ===== */}
       {managingSkills && (

@@ -241,6 +241,7 @@ export interface StatusDTO {
   skillSynergies?: string[]; // 발동 중인 스킬 조합 시너지 ("이름 — 설명")
   maxSkillSlots: number;    // 스킬 슬롯 상한. 가득 차면 새 스킬은 기존 스킬과 교체한다
   minSlotsToDropBasic: number; // 기본 공격을 버리거나 바꿀 수 있는 최소 스킬 수 (서버 규칙 값)
+  finalStage?: number;      // 마지막 스테이지 (서버 규칙 값, 예전 서버면 없음)
   alignment?: Alignment;     // 성향 (천상 / 마계 / 인간)
   pacts?: string[];          // 이번 원정에 건 서약 이름
   contract?: ContractInfo | null; // 걸린 악마의 계약
