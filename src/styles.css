@@ -2062,3 +2062,43 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 .log-line.form-log.faction-human { color: var(--human); }
 
 .form-line, .form-rule { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ==================== 출신 (2026-12-18) ====================
+   제단화의 감실(벽감)처럼: 계단식으로 깎은 아치 안에 초상을 세운다.
+   잠긴 출신은 초상이 그림자로 남고, 효과 자리에 여는 조건이 들어간다. */
+.origin-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr);
+  gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px;
+}
+.origin-niche {
+  --tone: var(--text); --tone-deep: #3a3550;
+  scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 0 10px 12px; text-align: center;
+  background: var(--bg-card); color: inherit;
+  border: 2px solid var(--tone-deep); border-radius: 0; cursor: pointer;
+}
+.origin-niche.faction-heaven { --tone: var(--heaven); --tone-deep: var(--heaven-deep); }
+.origin-niche.faction-abyss { --tone: var(--abyss); --tone-deep: var(--abyss-deep); }
+.origin-niche.faction-human { --tone: var(--human); --tone-deep: var(--human-deep); }
+.origin-portrait {
+  display: flex; align-items: flex-end; justify-content: center;
+  width: 88px; height: 76px; margin-top: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 26%, transparent), color-mix(in srgb, var(--tone) 6%, transparent) 85%);
+  /* 둥근 아치 대신 픽셀 계단 */
+  clip-path: polygon(0 100%, 0 30%, 12% 30%, 12% 15%, 26% 15%, 26% 4%, 74% 4%, 74% 15%, 88% 15%, 88% 30%, 100% 30%, 100% 100%);
+  padding-bottom: 4px;
+}
+.origin-name { font-size: 15px; color: var(--tone); word-break: keep-all; }
+.origin-text { font-size: 12px; line-height: 1.5; color: var(--text-dim); word-break: keep-all; }
+.origin-niche:hover:not(:disabled) { border-color: var(--tone); }
+.origin-niche:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.origin-niche.selected {
+  border-color: var(--tone);
+  box-shadow: 4px 4px 0 var(--tone-deep);
+}
+.origin-niche.selected { background: #262046; }
+.origin-niche.selected .origin-text { color: var(--text); }
+.origin-niche.locked { cursor: default; border-style: dashed; background: transparent; opacity: 1; }
+.origin-niche.locked .origin-portrait .pixel-sprite { filter: brightness(0) opacity(.55); }
+.origin-niche.locked .origin-name { color: var(--text-dim); }

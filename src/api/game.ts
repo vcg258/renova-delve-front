@@ -36,6 +36,7 @@ export interface NewGamePayload {
   skillIds: number[];
   relicIds: number[];
   pacts: string[];
+  origin?: string;   // 출신 코드 (없으면 방랑자)
 }
 
 export async function newGame(payload: NewGamePayload): Promise<GameView> {

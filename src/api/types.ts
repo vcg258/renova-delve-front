@@ -173,6 +173,18 @@ export interface SetupOptions {
   budgetPerCollection: number; // 도감 1종마다 늘어나는 예산
   maxBonusBudget: number;      // 도감 보너스 상한
   bestCleared: Difficulty | null; // 클리어한 가장 높은 난이도
+  origins?: OriginInfo[];          // 출신 (결말을 보면 열린다). 예전 서버는 보내지 않는다
+}
+
+/** 원정 준비의 출신 한 칸 (서버 값) */
+export interface OriginInfo {
+  code: string;
+  label: string;
+  effect: string;            // 시작할 때 바뀌는 것
+  condition: string | null;  // 여는 조건 (방랑자는 null)
+  faction: 'HEAVEN' | 'ABYSS' | 'HUMAN' | null;
+  budgetBonus: number;       // 원정 준비 예산 추가분
+  unlocked: boolean;
 }
 
 export interface SetupLocks {
