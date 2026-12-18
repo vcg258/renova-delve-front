@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useScene } from '../utils/scene';
+import type { Faction } from '../api/types';
 
 /**
  * 배경: 도트로 그린 세 겹의 세계.
@@ -99,6 +100,38 @@ const TORCHES: Block[] = [
   { x: 64, y: 37, w: 1, h: 2 }, { x: 95, y: 37, w: 1, h: 2 },
 ];
 
+/**
+ * 메인 화면(스테이지 0)에서 마지막 원정의 세력이 정해지면 장면 전체가 그 세력 쪽으로 바뀐다.
+ *   천상: 금빛 하늘, 커다란 광륜과 빛기둥, 깃털
+ *   마계: 검붉은 하늘, 가려진 광륜, 크게 열린 문과 불씨
+ *   인간: 회청색 밤하늘과 차가운 달 같은 광륜, 화면을 가로지르는 성벽 위의 횃불과 깃발
+ */
+export const MENU_SKY: Record<Faction, [string, string, string, string]> = {
+  HEAVEN: ['#2a2010', '#4a3614', '#7a5a1c', '#b8902e'],
+  ABYSS: ['#2a0a0c', '#3c0d10', '#541216', '#6e1a1a'],
+  HUMAN: ['#121824', '#182030', '#1e283c', '#26324a'],
+};
+
+interface Halo { rings: [string, string, string]; ring: string; inner: string; core: string }
+
+const DEFAULT_HALO: Halo = { rings: ['#262042', '#322a4e', '#473c5e'], ring: '#f2e6c2', inner: '#473c5e', core: '#fff6dc' };
+const MENU_HALO: Record<Faction, Halo> = {
+  HEAVEN: { rings: ['#5a4418', '#7a5e20', '#a07c2c'], ring: '#f0cf62', inner: '#a07c2c', core: '#fff6dc' },
+  ABYSS: { rings: ['#4a1014', '#5e1418', '#781c1e'], ring: '#e0483c', inner: '#4a1014', core: '#ff9a3c' },
+  HUMAN: { rings: ['#1c2436', '#222c40', '#2c384e'], ring: '#a9b8c8', inner: '#2c384e', core: '#dfe6ee' },
+};
+
+/** 인간의 메인 화면: 화면 끝까지 이어지는 성벽과 총안 */
+const LONG_WALL: Block[] = [
+  { x: 0, y: 53, w: 160, h: 5 },
+  ...Array.from({ length: 20 }, (_, i) => ({ x: i * 8 + 1, y: 51, w: 3, h: 2 })),
+];
+/** 성벽 위 횃불: 성벽을 따라 고르게 */
+const WALL_TORCHES: Block[] = Array.from({ length: 10 }, (_, i) => ({ x: i * 16 + 6, y: 49, w: 1, h: 2 }));
+/** 측탑과 본성 위의 왕국 깃발 (깃대 + 천) */
+const BANNER_POLES: Block[] = [{ x: 64, y: 33, w: 1, h: 6 }, { x: 95, y: 33, w: 1, h: 6 }, { x: 79, y: 23, w: 1, h: 7 }];
+const BANNER_CLOTH: Block[] = [{ x: 65, y: 33, w: 4, h: 3 }, { x: 96, y: 33, w: 4, h: 3 }, { x: 80, y: 23, w: 5, h: 3 }];
+
 function mirrorX(blocks: Block[]): Block[] {
   return blocks.concat(blocks.map((b) => ({ ...b, x: W - b.x - b.w })));
 }
@@ -132,6 +165,9 @@ export default function AtmosphereFX() {
   const heaven = scene.faction === 'HEAVEN';
   const abyss = scene.faction === 'ABYSS';
   const human = scene.faction === 'HUMAN';
+  // 메인 화면에서만 세력 장면을 크게 쓴다. 원정 중에는 스테이지 깊이가 우선이다
+  const menu = scene.stage === 0 ? scene.faction : null;
+  const halo = menu ? MENU_HALO[menu] : DEFAULT_HALO;
 
   const castle = useMemo(() => mirrorX(CASTLE_LEFT), []);
   const allWindows = useMemo(() => mirrorX(WINDOWS_LEFT), []);
@@ -141,12 +177,12 @@ export default function AtmosphereFX() {
     [allWindows, litCount],
   );
 
-  const sky = look.sky;
-  const light = look.light * (heaven ? 1.8 : 1);
-  const grow = look.gateGrowth + (abyss ? 2 : 0);
-  const eclipse = heaven ? null : look.eclipse;
-  const featherCount = Math.min(20, look.feathers + (heaven ? 6 : 0));
-  const emberCount = Math.min(40, look.embers + (abyss ? 6 : 0));
+  const sky = menu ? MENU_SKY[menu] : look.sky;
+  const light = menu === 'HEAVEN' ? 2.4 : menu === 'ABYSS' ? 0.2 : menu === 'HUMAN' ? 0.35 : look.light * (heaven ? 1.8 : 1);
+  const grow = look.gateGrowth + (menu === 'ABYSS' ? 5 : abyss ? 2 : 0);
+  const eclipse = menu === 'ABYSS' ? 0 : heaven ? null : look.eclipse;
+  const featherCount = menu === 'HEAVEN' ? 20 : menu ? 2 : Math.min(20, look.feathers + (heaven ? 6 : 0));
+  const emberCount = menu === 'ABYSS' ? 40 : menu ? 6 : Math.min(40, look.embers + (abyss ? 6 : 0));
 
   // 천상에서 떨어지는 깃털 / 마계에서 솟는 불씨 (위치만 무작위, 움직임은 CSS steps)
   const feathers = useMemo(
@@ -165,7 +201,7 @@ export default function AtmosphereFX() {
   );
 
   return (
-    <div className="atmosphere" aria-hidden="true">
+    <div className={`atmosphere ${scene.stage === 0 ? `menu-${(menu ?? 'none').toLowerCase()}` : ''}`} aria-hidden="true">
       <svg className="world" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
         {/* ---------- 천상: 위로 갈수록 밝아지는 계단식 하늘 ---------- */}
         <rect x="0" y="0" width={W} height={HORIZON} fill={sky[0]} />
@@ -175,14 +211,14 @@ export default function AtmosphereFX() {
 
         {/* 광륜의 후광 (계단식으로 번지는 빛) */}
         <g opacity={Math.min(1, 0.35 + light * 0.65)}>
-          <Blocks blocks={disc(80, 4, 34)} fill="#262042" />
-          <Blocks blocks={disc(80, 4, 25)} fill="#322a4e" />
-          <Blocks blocks={disc(80, 4, 17)} fill="#473c5e" />
+          <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 44 : 34)} fill={halo.rings[0]} />
+          <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 32 : 25)} fill={halo.rings[1]} />
+          <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 21 : 17)} fill={halo.rings[2]} />
         </g>
-        {/* 광륜: 금빛 고리 */}
-        <Blocks blocks={disc(80, 4, 11)} fill="#f2e6c2" />
-        <Blocks blocks={disc(80, 4, 9)} fill="#473c5e" />
-        <Blocks blocks={disc(80, 4, 4)} fill="#fff6dc" />
+        {/* 광륜: 금빛 고리 (인간의 메인 화면에서는 차가운 달빛) */}
+        <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 14 : 11)} fill={halo.ring} />
+        <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 11 : 9)} fill={halo.inner} />
+        <Blocks blocks={disc(80, 4, menu === 'HEAVEN' ? 6 : 4)} fill={halo.core} />
         {/* 식: 깊이 내려갈수록 그림자가 광륜을 덮는다. 마지막 스테이지에는 붉은 테두리만 남는다 */}
         {eclipse != null && (
           <>
@@ -220,7 +256,21 @@ export default function AtmosphereFX() {
         </g>
 
         {/* ---------- 인간: 지평선 위의 왕궁 ---------- */}
-        <Blocks blocks={castle} fill="#0a0812" />
+        {menu === 'HUMAN' && <Blocks blocks={LONG_WALL} fill="#0a0d14" />}
+        <Blocks blocks={castle} fill={menu === 'HUMAN' ? '#0a0d14' : '#0a0812'} />
+        {menu === 'HUMAN' && (
+          <g className="world-banners">
+            <Blocks blocks={BANNER_POLES} fill="#3a3a44" />
+            <Blocks blocks={BANNER_CLOTH} fill="#a8322c" />
+            <Blocks blocks={BANNER_CLOTH.map((b) => ({ ...b, y: b.y + 1, h: 1, w: 2 }))} fill="#e8c860" />
+          </g>
+        )}
+        {menu === 'HUMAN' && (
+          <g className="world-torches">
+            <Blocks blocks={WALL_TORCHES} fill="#ffb347" />
+            <Blocks blocks={WALL_TORCHES.map((b) => ({ ...b, y: b.y - 1, h: 1 }))} fill="#fff1c4" />
+          </g>
+        )}
         <Blocks blocks={windows} fill="#e8c860" opacity={0.85} />
         <rect x="79" y="53" width="2" height="5" fill="#2a2440" />
         {human && <Blocks blocks={TORCHES} fill="#ffb347" />}

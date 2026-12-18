@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { abandonGame, getCurrentGame, getKingdom } from '../api/game';
+import { abandonGame, getCurrentGame, getKingdom, getLastRunFaction } from '../api/game';
 import { useAuth } from '../context/AuthContext';
-import type { GameView, KingdomInfo } from '../api/types';
-import KingdomScale from '../components/KingdomScale';
+import type { Faction, GameView, KingdomInfo } from '../api/types';
+import KingdomChip from '../components/KingdomChip';
+import { menuScene, setScene } from '../utils/scene';
 import LegalLinks from '../components/LegalLinks';
 import GuideChat from '../components/GuideChat';
 import Px from '../components/Px';
@@ -14,6 +15,7 @@ export default function HomePage() {
   const [view, setView] = useState<GameView | null>(null);
   const [loading, setLoading] = useState(true);
   const [kingdom, setKingdom] = useState<KingdomInfo | null>(null);
+  const [lastFaction, setLastFaction] = useState<Faction | null>(null);
 
   const hasActiveGame = view && view.phase !== 'NONE' && view.phase !== 'GAMEOVER' && view.phase !== 'CLEAR';
 
@@ -24,7 +26,11 @@ export default function HomePage() {
       .finally(() => setLoading(false));
     // 부가 정보: 실패하면 저울만 숨긴다
     getKingdom().then(setKingdom).catch(() => setKingdom(null));
+    // 배경: 마지막 원정에서 기운 세력의 장면. 실패하면 기본 장면 그대로
+    getLastRunFaction().then(setLastFaction).catch(() => setLastFaction(null));
   }, []);
+
+  useEffect(() => { setScene(menuScene(lastFaction)); }, [lastFaction]);
 
   const startNew = async () => {
     if (hasActiveGame && !confirm('진행 중인 모험이 있습니다. 포기하고 새로 시작할까요?')) return;
@@ -33,7 +39,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="page home-page">
+    <div className={`page home-page tone-${(lastFaction ?? 'none').toLowerCase()}`}>
       <header className="home-header">
         <h1 className="game-title"><span className="t-heaven">Renova</span> <span className="amp">&amp;</span> <span className="t-abyss">Delve</span></h1>
         <p className="subtitle">천상과 마계 사이에 끼인 왕국 레노바. 당신의 선택이 이야기가 된다.</p>
@@ -41,9 +47,12 @@ export default function HomePage() {
           모험가: {member?.nickname}
           {member?.role === 'ADMIN' && <span className="role-chip admin">운영자</span>}
         </p>
+        {kingdom && <KingdomChip kingdom={kingdom} />}
       </header>
 
-      {kingdom && <KingdomScale kingdom={kingdom} />}
+      {/* 가운데는 비워 배경(마지막 원정의 세력 장면)이 보이게 한다 */}
+      <div className="home-sky" aria-hidden="true" />
+
 
       <main className="home-menu">
         <div className="home-primary">
@@ -63,20 +72,20 @@ export default function HomePage() {
 
         <nav className="home-nav" aria-label="기록과 설정">
           <button onClick={() => navigate('/chronicle')}>
-            <Px s="scroll" /><span className="nav-title">레노바 연대기</span><span className="nav-desc">원정마다 한 장씩 쌓이는 이야기</span>
+            <Px s="scroll" /><span className="nav-title">연대기</span>
           </button>
           <button onClick={() => navigate('/ranking')}>
-            <Px s="trophy" /><span className="nav-title">랭킹</span><span className="nav-desc">난이도별 최고 기록</span>
+            <Px s="trophy" /><span className="nav-title">랭킹</span>
           </button>
           <button onClick={() => navigate('/collection')}>
-            <Px s="book" /><span className="nav-title">도감</span><span className="nav-desc">지금까지 손에 넣은 것들</span>
+            <Px s="book" /><span className="nav-title">도감</span>
           </button>
           <button onClick={() => navigate('/profile')}>
-            <Px s="key" /><span className="nav-title">내 정보</span><span className="nav-desc">전적과 업적, 닉네임과 비밀번호</span>
+            <Px s="key" /><span className="nav-title">내 정보</span>
           </button>
           {member?.role === 'ADMIN' && (
             <button className="admin-menu" onClick={() => navigate('/admin')}>
-              <Px s="gear" /><span className="nav-title">운영 콘솔</span><span className="nav-desc">회원 관리와 통계, 벡터 동기화</span>
+              <Px s="gear" /><span className="nav-title">운영 콘솔</span>
             </button>
           )}
         </nav>

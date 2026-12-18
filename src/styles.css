@@ -2102,3 +2102,52 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 .origin-niche.locked { cursor: default; border-style: dashed; background: transparent; opacity: 1; }
 .origin-niche.locked .origin-portrait .pixel-sprite { filter: brightness(0) opacity(.55); }
 .origin-niche.locked .origin-name { color: var(--text-dim); }
+
+/* ===== 메인 화면: 배경이 주인공 (2026-12-18) =====
+ * 마지막 원정에서 기운 세력의 장면(AtmosphereFX의 menu-*)이 화면을 채운다.
+ * 위는 제목, 가운데는 비우고, 행동은 엄지가 닿는 아래로 모은다.
+ * 주 버튼의 테두리와 그림자만 그 세력의 색을 따른다(tone-*). */
+body:has(.home-page) .atmosphere .world-shade { background: rgba(12, 9, 20, .16); }
+.home-page {
+  --tone: var(--gold); --tone-shadow: #6a4f14;
+  display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box;
+  padding-top: 7vh; padding-bottom: 16px;
+}
+.home-page.tone-abyss { --tone: #e0483c; --tone-shadow: #5a1410; }
+.home-page.tone-human { --tone: #a9b8c8; --tone-shadow: #2c384e; }
+.home-page .home-header { margin-bottom: 0; }
+.home-page .home-header .subtitle { max-width: 30em; text-align: center; }
+.home-sky { flex: 1 1 auto; min-height: 26vh; }
+.home-page .home-menu { gap: 12px; }
+.home-page .home-primary .menu-btn.start,
+.home-page .home-primary .menu-btn.continue { border-color: var(--tone); box-shadow: 4px 4px 0 var(--tone-shadow); }
+.home-page .home-primary .menu-btn { background: rgba(14, 10, 22, .9); }
+
+/* 기록 메뉴: 아이콘 아래 짧은 이름, 한 줄 */
+.home-page .home-nav {
+  display: flex; gap: 6px; background: none; border: 0; box-shadow: none;
+}
+.home-page .home-nav button:nth-child(n) {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 9px 2px 7px; grid-column: auto;
+  background: rgba(14, 10, 22, .86); border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--ink);
+}
+.home-page .home-nav .nav-title { font-size: 12px; white-space: nowrap; }
+.home-page .home-nav button:hover, .home-page .home-nav button:focus-visible { border-color: var(--tone); }
+
+/* 왕국의 저울: 제목 아래 칩 하나, 누르면 펼친다 */
+.kingdom-chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin-top: 10px; }
+.kingdom-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  font: inherit; font-size: 13px; color: var(--text); cursor: pointer;
+  background: rgba(14, 10, 22, .86); border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--ink);
+}
+.kingdom-chip.state-heaven_rising { border-color: #f0cf62; }
+.kingdom-chip.state-abyss_widening { border-color: #a8322c; }
+.kingdom-chip.state-human_resolve { border-color: #8a93a3; }
+.kingdom-chip[aria-expanded="true"] { box-shadow: none; transform: translate(2px, 2px); }
+.kingdom-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.home-page .kingdom-chip-wrap .kingdom-scale { margin: 0; text-align: left; }
+.home-page { padding-top: 4vh; }
+.home-page .home-header .subtitle, .home-page .home-header .dim { color: #ece2d0; }
+.home-sky { min-height: 14vh; }

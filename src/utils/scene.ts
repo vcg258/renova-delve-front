@@ -30,6 +30,13 @@ export function setScene(next: Scene) {
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * 메인 화면 장면: 마지막으로 끝난 원정에서 기운 세력의 배경 (서버 /game/last-run). 없으면 기본 제단화.
+ */
+export function menuScene(faction: Faction | null): Scene {
+  return { ...MENU_SCENE, faction };
+}
+
 export function resetScene() {
   setScene(MENU_SCENE);
 }
@@ -44,5 +51,5 @@ export function getScene(): Scene {
 }
 
 export function useScene(): Scene {
-  return useSyncExternalStore(subscribe, getScene);
+  return useSyncExternalStore(subscribe, getScene, getScene);
 }
