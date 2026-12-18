@@ -2,7 +2,8 @@
 
 export type Difficulty = 'EASY' | 'NORMAL' | 'HARD' | 'HELL';
 export type Phase = 'NONE' | 'EXPLORE' | 'BATTLE' | 'ENCOUNTER' | 'REWARD' | 'SHOP' | 'REST' | 'GAMEOVER' | 'CLEAR';
-export type NodeType = 'BATTLE' | 'ELITE' | 'BOSS' | 'ENCOUNTER' | 'WRAITH' | 'CONTRACT';
+export type NodeType = 'BATTLE' | 'ELITE' | 'BOSS' | 'ENCOUNTER' | 'WRAITH' | 'CONTRACT'
+  | 'GAMBLE' | 'ALTAR' | 'HIDDEN_ROOM';
 
 /** 원정에 걸린 악마의 계약. 조항은 서버만 알고, 화면에는 서명 전에 본 작은 글씨만 온다 */
 export interface ContractInfo {

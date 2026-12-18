@@ -13,7 +13,7 @@ import type {
 } from '../api/types';
 import StatusBar from '../components/StatusBar';
 import MonsterCard from '../components/MonsterCard';
-import type { PixelFxSpec } from '../components/PixelFx';
+import PixelFx, { type PixelFxSpec } from '../components/PixelFx';
 import { FIRE_BOMB_FX, skillFx } from '../utils/skillFx';
 import TypewriterText from '../components/TypewriterText';
 import GuideChat from '../components/GuideChat';
@@ -33,12 +33,16 @@ import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils
 import { allSkillsCooling, dropBlockReason } from '../utils/skills';
 import { compareTrend, equipmentCompare, groupConsumables } from '../utils/inventory';
 import { rarityClass, rarityKind } from '../utils/rarity';
+import { isEncounterNode, specialLook } from '../utils/specialNodes';
 
 const NODE_LABEL: Record<NodeType, { icon: string; label: string }> = {
   BATTLE: { icon: 'sword', label: '전투' }, ELITE: { icon: 'skull', label: '강적' },
   BOSS: { icon: 'crown', label: '보스' }, ENCOUNTER: { icon: 'question', label: '조우' },
   WRAITH: { icon: 'wraith:past', label: '전생의 망령' },
   CONTRACT: { icon: 'scroll', label: '악마의 계약서' },
+  GAMBLE: { icon: 'coin', label: '마계의 도박장' },
+  ALTAR: { icon: 'wings', label: '천상의 제단' },
+  HIDDEN_ROOM: { icon: 'key', label: '숨겨진 방' },
 };
 
 
@@ -303,7 +307,7 @@ export default function GamePage() {
     setNodeType(node.nodeType);
     setPathNote(node.pathNote ? { path: node.path ?? null, text: node.pathNote } : null);
     setContractNote(node.contractNote ?? null);
-    if (node.nodeType === 'ENCOUNTER' || node.nodeType === 'CONTRACT') {
+    if (isEncounterNode(node.nodeType)) {
       setEncounter(node.encounter);
       setMonsters([]);
       setPhase('ENCOUNTER');
@@ -548,6 +552,7 @@ export default function GamePage() {
   const battleWon = monsters.length > 0 && monsters.every((m) => m.currentHp <= 0);
   const battleLocked = busy || battleWon;
   const seraph = status?.alignment?.form?.code === 'SERAPH';
+  const special = encounter ? specialLook(nodeType, encounter.factions ?? []) : null;
   const banner = phase === 'EXPLORE' ? { icon: 'door', label: '탐험' }
     : phase === 'SHOP' ? { icon: 'pouch', label: '상점' }
     : phase === 'REWARD' ? { icon: 'chest', label: '전리품' }
@@ -715,8 +720,15 @@ export default function GamePage() {
 
       {/* ===== 인카운터 ===== */}
       {phase === 'ENCOUNTER' && encounter && (
-        <div className="encounter-panel animate-in">
-          {/* 서버는 보통 서사와 같은 문장을 보낸다(계약서만 다름). 같으면 위 서사 칸과 겹치므로 생략 */}
+        <div className={`encounter-panel animate-in ${special ? `special-panel ${special.className}` : ''}`}>
+          {/* 특수 노드가 열리는 순간: 그 세계의 효과를 한 번 재생한다 */}
+          {special && (
+            <div className="special-stage" aria-hidden="true">
+              <Px s={NODE_LABEL[nodeType].icon} size={64} />
+              <span className="pixel-fx-anchor"><PixelFx {...special.fx} /></span>
+            </div>
+          )}
+          {/* 서버는 보통 서사와 같은 문장을 보낸다(계약서와 특수 노드는 다름). 같으면 위 서사 칸과 겹치므로 생략 */}
           {encounter.text && encounter.text.trim() !== story.trim() && <p className="encounter-text">{encounter.text}</p>}
           <div className="choice-list">
             {encounter.choices.map((choice, i) => {
