@@ -29,6 +29,105 @@ def add(name, rows, palette, variants=None):
     SPRITES[name] = {'rows': full, 'palette': pal, 'variants': variants or {}}
 
 
+# ------------------------------------------------------------------ heroes (출신 초상, 2026-12-18)
+# 몬스터와 구별되게: 얼굴(살색)과 사람 눈이 보이고, 머리가 크고, 정면을 본다.
+HERO_SKIN = {'s': '#f0c8a0', 'S': '#c98e6a', 'e': '#2a1a14'}
+
+add('hero_wanderer', [
+    "................",
+    ".....kkkkk......",
+    "....khhhhhk..o..",
+    "...khhhhhhhk.o..",
+    "...khHsssHhk.o..",
+    "...khsesesHk.o..",
+    "...khsssssHk.o..",
+    "....kHsSsHk..o..",
+    "...kcckkkcck.o..",
+    "..kccCcccCccsso.",
+    "..kcCccccccCkso.",
+    "..kcCccbccCck.o.",
+    "..kcCccccccCk.o.",
+    "..kcCccccccCk.o.",
+    "...kcCkkkCck..o.",
+    "...kkk...kkk..o.",
+], dict(HERO_SKIN, h='#7a5a3a', H='#4e3826', c='#5e6b4a', C='#3e4832', b='#b8902e', o='#a07a4a'))
+
+add('hero_paladin', [
+    "................",
+    ".....kkkkk......",
+    "....kyyyyyk.....",
+    "...kyyYyyyYk....",
+    "...kyssssYyk....",
+    "...kysesesyk....",
+    "...ksssssssk....",
+    "....kSsSsSk.....",
+    "..kkmkkkkkmkk...",
+    ".kmlwwwgwwwlmkkk",
+    ".kmlwwgggwwlkLLk",
+    ".kmlwwwgwwwlkLgL",
+    ".kMlwwwgwwwlkLLk",
+    "..kMwwwwwwwMkkk.",
+    "...kmMk.kMmk....",
+    "...kkkk.kkkk....",
+], dict(HERO_SKIN, y='#f0cf62', Y='#b8902e', m='#c9d2de', M='#8a93a3', l='#f6f1e2', w='#f6f1e2', g='#d9ae3e', L='#b8902e'))
+
+add('hero_warlock', [
+    "................",
+    ".....kkkkk......",
+    "....krrrrrk.....",
+    "...krrRRRrrk....",
+    "...krRsssRrk....",
+    "...krsesesRk....",
+    "...krsssssRk....",
+    "....kRsSsRk.....",
+    "...kdddkdddk....",
+    "..kddDdddDddk...",
+    "..kdDddddddDkppk",
+    "..kdDddddssppvpk",
+    "..kdDdddddddkppk",
+    "..kdDddddddDk...",
+    "...kdDkkkDdk....",
+    "...kkk...kkk....",
+], dict(HERO_SKIN, r='#7d1f1a', R='#4a1210', d='#2c2238', D='#1c1626', p='#e8dcc0', v='#e0483c'))
+
+add('hero_mercenary', [
+    "............kk..",
+    ".....kkkkk.kaak.",
+    "....kmmmmmk.kaak",
+    "...kmmllmmmk.kk.",
+    "...kMmmmmmMk.o..",
+    "...kssssssk..o..",
+    "...ksesesSk..o..",
+    "...kbsssbbk..o..",
+    "....kbbbbk...o..",
+    "..kkjjjjjjkk.o..",
+    ".kjjJjjjjJjjsso.",
+    ".kjJjjttjjJjkso.",
+    ".kjJjjjjjjJjk.o.",
+    "..kJjjjjjjJk..o.",
+    "...kjJkkkJjk....",
+    "...kkk...kkk....",
+], dict(HERO_SKIN, m='#8a93a3', M='#555d6c', l='#c9d2de', a='#c9d2de', o='#6a4a2a', b='#8a5a34', j='#7a5a3a', J='#4e3826', t='#b8902e'))
+
+add('hero_pilgrim', [
+    "................",
+    ".....kkkkk......",
+    "....kgggggk.....",
+    "...kggGggGgk....",
+    "...kgsssssGk....",
+    "...ksesesssk....",
+    "...ksssssssk....",
+    "....kSsSsSk.....",
+    "...kwwwkwwwk....",
+    "..kwwWwwwwWwk.kk",
+    "..kwWwwwwwwWkkfk",
+    "..kwWwwwwwssskyk",
+    "..kwWwwwwwwWkkkk",
+    "..kwWwwwwwwWk...",
+    "...kwWkkkWwk....",
+    "...kkk...kkk....",
+], dict(HERO_SKIN, g='#d8d4cc', G='#a8a29a', w='#e8e2d4', W='#b8ae9a', f='#ffd27a', y='#e8a030'))
+
 # ------------------------------------------------------------------ monsters
 add('angel', [
     "......gg",

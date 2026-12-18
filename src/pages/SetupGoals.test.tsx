@@ -54,6 +54,21 @@ describe('원정 준비의 아래 요약', () => {
     expect(html).toContain('서약: 상인 없는 길');
   });
 
+  it('출신을 고르면 이름이 맨 앞에 붙고, 출신의 예산 추가분까지 포함해 계산한다', () => {
+    const withOrigins = { ...opts, origins: [
+      { code: 'WANDERER', label: '방랑자', effect: '', condition: null, faction: null, budgetBonus: 0, unlocked: true },
+      { code: 'PILGRIM', label: '새벽의 순례자', effect: '', condition: '', faction: null, budgetBonus: 150, unlocked: true },
+    ] };
+    const html = renderToStaticMarkup(<SetupSummary options={withOrigins} used={600} difficulty="NORMAL" weaponId={null}
+      armorId={null} helmetId={null} skillIds={[]} relicIds={[]} pacts={[]} origin="PILGRIM" />);
+    expect(html).toContain('<li>새벽의 순례자</li>');
+    expect(html).toContain('600 / 650pt');
+    expect(html).toContain('남은 50pt');
+    const wanderer = renderToStaticMarkup(<SetupSummary options={withOrigins} used={0} difficulty="NORMAL" weaponId={null}
+      armorId={null} helmetId={null} skillIds={[]} relicIds={[]} pacts={[]} origin="WANDERER" />);
+    expect(wanderer).not.toContain('방랑자');
+  });
+
   it('예산을 넘으면 넘은 만큼 알린다', () => {
     const html = renderToStaticMarkup(<SetupSummary options={opts} used={650} difficulty="EASY" weaponId={null}
       armorId={null} helmetId={null} skillIds={[]} relicIds={[]} pacts={[]} />);
