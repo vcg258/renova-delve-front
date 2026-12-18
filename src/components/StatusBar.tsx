@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Alignment, Faction, FactionInfo, StatusDTO } from '../api/types';
 import Px from './Px';
 import HoverTip from './HoverTip';
+import { FORM_LOOK } from '../utils/forms';
 import { relicSprite } from '../utils/sprites';
 import { buildTraits, foldTraits, traitKindLabel } from '../utils/traits';
 
@@ -35,6 +36,7 @@ function FactionTip({ info, score, activeTier }: { info: FactionInfo | undefined
             <b>{t.requiredScore}</b> {t.description}
           </span>
         ))}
+        {info.form && <span className="tip-tier">변신: {info.form}</span>}
         {info.devotion && <span className="tip-tier">헌신: {info.devotion}</span>}
       </span>
       <span className="tip-note">가호는 한 세력이 단독 1위일 때만 붙는다. 동률이면 어느 가호도 없다.</span>
@@ -158,6 +160,17 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
                   </>
                 }>
                   {blessingName}
+                </HoverTip>
+              )}
+              {alignment.form && (
+                <HoverTip className={`form-badge ${FORM_LOOK[alignment.form.code].className}`} tip={
+                  <>
+                    <strong className="tip-title">{alignment.form.label}</strong>
+                    <span className="tip-text">{alignment.form.rule}</span>
+                    <span className="tip-note">한 세력이 홀로 앞서 있는 동안 유지된다.</span>
+                  </>
+                }>
+                  {alignment.form.label}
                 </HoverTip>
               )}
             </div>

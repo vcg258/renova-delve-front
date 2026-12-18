@@ -32,6 +32,7 @@ export function composite(frame: Frame, out: Uint8ClampedArray, bg?: number | nu
 
 export const EFFECTS: Record<
   | 'swordSlash' | 'doubleSlash' | 'daggerFlurry' | 'spinSlash' | 'heavyCleave' | 'thrust'
-  | 'critHit' | 'hitSpark' | 'bluntHit' | 'smallExplosion' | 'flamePillar' | 'poisonCloud' | 'smite' | 'stunned' | 'poof',
+  | 'critHit' | 'hitSpark' | 'bluntHit' | 'smallExplosion' | 'flamePillar' | 'poisonCloud' | 'smite' | 'stunned' | 'poof'
+  | 'holyPillar' | 'divineShield' | 'shadowFlames' | 'chargeUp',
   FxModule
 >;

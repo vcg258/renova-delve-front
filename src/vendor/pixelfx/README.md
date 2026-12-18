@@ -8,6 +8,7 @@
   - `melee/sword-slash`, `melee/double-slash`, `melee/dagger-flurry`, `melee/spin-slash`, `melee/heavy-cleave`, `melee/thrust`
   - `impacts/crit-hit`, `impacts/hit-spark`, `impacts/blunt-hit`, `explosions/small-explosion`, `fire/flame-pillar`
   - `nature/poison-cloud`, `holy/smite`, `status/stunned`, `spawn/poof`
+  - 세력 변신: `holy/holy-pillar`, `holy/divine-shield`, `shadow/shadow-flames`, `lightning/charge-up`
 - 복사하지 않은 것: 갤러리와 그 글꼴(MIT가 아니다), 도구(`tools/`), 나머지 효과
 
 이 폴더의 `.js` 파일은 고치지 않는다. 화면에서 쓰는 쪽은 `effects.js`(효과 목록)와 `components/PixelFx.tsx`다.
