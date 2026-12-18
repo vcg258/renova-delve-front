@@ -1961,3 +1961,56 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   /* 내 정보의 작은 버튼 */
   .profile-page .mini { min-height: 40px; }
 }
+
+/* ===================== 프롤로그와 임무 (2026-12-18) =====================
+   왜 내려가는지와 무엇을 고르는지를 화면에 둔다.
+   기록자의 목소리는 촛불색(#ffb347)으로만 칠해, 임무가 그 인물에게서 온다는 것을 색으로 묶는다 */
+:root { --candle: #ffb347; --candle-deep: #3a2410; }
+
+/* 프롤로그: 아이콘과 같은 구도. 위는 밤하늘, 아래는 마계의 땅 */
+.swap-overlay.prologue { background: linear-gradient(180deg, #1b1730 0%, #120f22 55%, #1e0b10 100%); }
+.prologue-scene {
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  width: min(520px, 100%); max-height: 100%; overflow-y: auto; padding: 8px 4px;
+}
+.prologue-art { display: flex; align-items: flex-end; justify-content: center; gap: 22px; min-height: 96px; }
+.prologue-sprite { display: inline-flex; padding-bottom: 6px; border-bottom: 2px solid transparent; }
+.prologue-sprite.heaven { border-color: var(--heaven-deep); }
+.prologue-sprite.human { border-color: var(--human-deep); }
+.prologue-sprite.abyss { border-color: var(--abyss-deep); }
+.prologue-text { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.prologue-text p { font-family: var(--narrative); font-size: 16px; line-height: 1.75; color: var(--text); }
+.prologue-charge {
+  margin: 0; padding: 14px 16px; width: 100%;
+  background: var(--candle-deep); border: 2px solid var(--candle); box-shadow: var(--hard-shadow);
+}
+.prologue-charge p { font-family: var(--narrative); font-size: 16px; line-height: 1.75; color: #ffe0b0; }
+.prologue-charge footer { margin-top: 8px; text-align: right; font-size: 12px; color: var(--candle); }
+.prologue-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 4px; }
+.prologue-step { flex: 1; text-align: center; }
+
+/* 임무 줄: 상태 바 아래에 조용히. 누르면 층과 결말을 펼친다 */
+.mission { margin: 0 0 14px; }
+.mission-line.hovertip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 12px;
+  width: 100%; padding: 8px 12px; text-align: left;
+  background: var(--bg-panel); border: 2px solid var(--border);
+}
+.mission-giver { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--candle); white-space: nowrap; }
+.mission-goal { font-size: 13px; color: var(--text); }
+.mission-where { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.mission-ending-now { font-size: 12px; color: var(--text-dim); }
+.mission-ending-now b { font-weight: 600; }
+.mission-ending-now.heaven b { color: var(--heaven); }
+.mission-ending-now.abyss b { color: var(--abyss); }
+.mission-ending-now.human b { color: var(--human); }
+.mission-ending-now.none b { color: var(--text); }
+.mission-intro { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.6; color: var(--text-dim); }
+.mission-floor.done { color: var(--text-dim); }
+.mission-floor.now { color: var(--gold); }
+.mission-ending.now b { color: var(--gold); }
+/* 한국어는 단어 중간에서 끊지 않는다 ("값/은", "앞/에"). 아주 긴 낱말만 어디서든 끊는다 */
+.prologue-text p, .prologue-charge p, .mission-line, .mission-intro, .hovertip-panel,
+.story-text, .encounter-text, .review-epitaph, .review-analysis, .chapter-body {
+  word-break: keep-all; overflow-wrap: anywhere;
+}
