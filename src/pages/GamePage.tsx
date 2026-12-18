@@ -8,7 +8,7 @@ import {
 } from '../api/game';
 import { errorMessage } from '../api/client';
 import type {
-  BattleKeyword, BattleMonster, EncounterInfo, ItemType, NodeType, PathChoice, Phase, RestChoice, RewardView, ShopItem, SkillDTO, StatusDTO,
+  BattleKeyword, BattleMonster, EncounterInfo, FormInfo, ItemType, NodeType, PathChoice, Phase, RestChoice, RewardView, ShopItem, SkillDTO, StatusDTO,
   TurnResult,
 } from '../api/types';
 import StatusBar from '../components/StatusBar';
@@ -25,6 +25,8 @@ import InventoryDialog from '../components/InventoryDialog';
 import TutorialDialog from '../components/TutorialDialog';
 import PrologueDialog from '../components/PrologueDialog';
 import MissionLine from '../components/MissionLine';
+import FormDialog from '../components/FormDialog';
+import { REFLECT_FX, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
 import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
@@ -123,6 +125,9 @@ export default function GamePage() {
   const [viewingTutorial, setViewingTutorial] = useState(false);
   // 프롤로그: 이 기기에서 처음 원정 화면에 들어오면 한 번 띄운다(이미 플레이한 계정도 한 번은 본다). 기본 안내는 그 뒤에 이어진다
   const [viewingPrologue, setViewingPrologue] = useState(false);
+  /** 방금 변신한 모습 (연출 창을 띄운다) */
+  const [formMoment, setFormMoment] = useState<FormInfo | null>(null);
+  const lastStatus = useRef<StatusDTO | null>(null);
   useEffect(() => {
     if (!member) return;
     if (!localStorage.getItem(PROLOGUE_SEEN_KEY)) setViewingPrologue(true);
@@ -245,6 +250,14 @@ export default function GamePage() {
     resync().catch((err) => setError(errorMessage(err)));
   }, [resync]);
 
+  // 변신: 직전 상태에 없던 모습이 생기면 그 순간을 한 번 보여 준다 (새로고침한 첫 상태에서는 띄우지 않는다)
+  useEffect(() => {
+    if (!status) return;
+    const form = newForm(lastStatus.current, status);
+    if (form) setFormMoment(form);
+    lastStatus.current = status;
+  }, [status]);
+
   useEffect(() => {
     getBattleKeywords()
       .then((list) => setKeywords(Object.fromEntries(list.map((k) => [k.key, k]))))
@@ -306,6 +319,9 @@ export default function GamePage() {
   const handleTurnResult = (result: TurnResult, before: BattleMonster[], prevPlayerHp: number) => {
     appendLog(result.log);
     showDamage(before, result.monsters);
+    // 천상화: 방패가 되돌린 적에게 빛의 방패
+    const reflected = reflectedKeys(result.log, before);
+    if (reflected.length > 0) playFx(REFLECT_FX, reflected);
     setMonsters(result.monsters);
     setStatus(result.status);
 
@@ -531,6 +547,7 @@ export default function GamePage() {
   // 적을 모두 쓰러뜨린 뒤 보상 화면으로 넘어가기 전(마지막 이펙트 재생 중)에는 전투 행동을 막는다
   const battleWon = monsters.length > 0 && monsters.every((m) => m.currentHp <= 0);
   const battleLocked = busy || battleWon;
+  const seraph = status?.alignment?.form?.code === 'SERAPH';
   const banner = phase === 'EXPLORE' ? { icon: 'door', label: '탐험' }
     : phase === 'SHOP' ? { icon: 'pouch', label: '상점' }
     : phase === 'REWARD' ? { icon: 'chest', label: '전리품' }
@@ -630,29 +647,32 @@ export default function GamePage() {
           <div className="battle-log" ref={logRef} role="log" aria-live="polite">
             {battleLog.length === 0
               ? <span className="dim">적 카드의 예고 행동을 보고 대응하세요. 강공이 예고되면 방어, 방어 태세인 적은 다른 대상을 노리는 것이 유리합니다.</span>
-              : battleLog.map((line, i) => <div key={i} className="log-line">{line}</div>)}
+              : battleLog.map((line, i) => <div key={i} className={`log-line ${formLogClass(line)}`}>{line}</div>)}
           </div>
 
           <div className="skill-bar">
-            {(status.skillSlotDTO ?? []).map((slot) => (
-              <button key={slot.slotId}
-                className={`skill-btn ${slot.coolTime > 0 ? 'cooling' : ''}`}
-                disabled={battleLocked || slot.coolTime > 0}
-                title={slot.skill.description}
-                onClick={() => castSkill(slot.slotId)}>
-                <span className="skill-icon"><PixelSprite sprite={skillSprite(slot.skill)} size={32} /></span>
-                <span className="skill-name">{slot.skill.name}</span>
-                <span className="skill-meta">
-                  {slot.coolTime > 0 ? `쿨 ${slot.coolTime}턴` : slot.skill.target === 'EnemyAll' ? '전체' : '단일'}
-                </span>
-              </button>
-            ))}
-            <button className="skill-btn guard" disabled={battleLocked}
-              title="공격하지 않는 대신 이번 턴 받는 피해가 60% 감소하고, 모든 스킬 쿨타임이 1턴 줄어듭니다."
+            {(status.skillSlotDTO ?? []).map((slot) => {
+              const use = slotUse(slot, slot.skill.target, status.bloodPrice, status.characterDTO?.currentHp ?? 0);
+              return (
+                <button key={slot.slotId}
+                  className={`skill-btn ${slot.coolTime > 0 ? 'cooling' : ''} ${use.blood ? 'blood' : ''}`}
+                  disabled={battleLocked || !use.usable}
+                  title={use.blood ? `쿨타임 ${slot.coolTime}턴이 남았다. 마계화로 HP ${status.bloodPrice}을(를) 잃고 바로 쓴다. ${slot.skill.description ?? ''}` : slot.skill.description}
+                  onClick={() => castSkill(slot.slotId)}>
+                  <span className="skill-icon"><PixelSprite sprite={skillSprite(slot.skill)} size={32} /></span>
+                  <span className="skill-name">{slot.skill.name}</span>
+                  <span className="skill-meta">
+                    {use.blood && <Px s="drop" size={14} />}{use.meta}
+                  </span>
+                </button>
+              );
+            })}
+            <button className={`skill-btn guard ${seraph ? 'seraph' : ''}`} disabled={battleLocked}
+              title={`공격하지 않는 대신 이번 턴 받는 피해가 60% 감소하고, 모든 스킬 쿨타임이 1턴 줄어듭니다.${seraph ? ` 천상화: ${status.alignment?.form?.rule}.` : ''}`}
               onClick={takeGuard}>
               <span className="skill-icon"><Px s="crest:steel" size={32} /></span>
               <span className="skill-name">방어 태세</span>
-              <span className="skill-meta">피해 -60%</span>
+              <span className="skill-meta">{seraph ? '피해 -60%, 되돌림' : '피해 -60%'}</span>
             </button>
             {/* 숨 고르기: 쓸 수 있는 스킬이 하나도 없는 턴에만 나타난다 */}
             {allSkillsCooling(skillSlots) && (
@@ -895,6 +915,7 @@ export default function GamePage() {
 
       {/* ===== 프롤로그: 왜 내려가는지, 기록자가 맡기는 임무 ===== */}
       {viewingPrologue && <PrologueDialog onClose={closePrologue} />}
+      {formMoment && <FormDialog form={formMoment} onClose={() => setFormMoment(null)} />}
 
       {/* ===== 스킬 정리: 원하는 스킬을 버린다 ===== */}
       {managingSkills && (

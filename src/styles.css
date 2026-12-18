@@ -2014,3 +2014,51 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 .story-text, .encounter-text, .review-epitaph, .review-analysis, .chapter-body {
   word-break: keep-all; overflow-wrap: anywhere;
 }
+
+/* ===================== 세력 변신 (2026-12-18) =====================
+   변신하는 순간 하나에만 힘을 준다. 빛이 오는 방향이 세력마다 다르다:
+   천상은 위에서 내려오고, 마계는 땅 밑에서 올라오고, 인간은 가운데에서 터진다.
+   상태 바 배지와 전투 버튼은 기존 칩과 버튼에 세력 색 테두리와 한 줄만 더한다 */
+.swap-overlay.form-scene { background: #0c0a14; }
+.swap-overlay.form-scene.faction-heaven { background: linear-gradient(180deg, #4a3d1c 0%, #1b1626 38%, #0c0a14 100%); }
+.swap-overlay.form-scene.faction-abyss { background: linear-gradient(0deg, #4a0e12 0%, #1e0b10 40%, #0c0a14 100%); }
+.swap-overlay.form-scene.faction-human { background: radial-gradient(circle at 50% 42%, #2c3644 0%, #141821 46%, #0c0a14 100%); }
+
+.form-body {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: min(440px, 100%); max-height: 100%; overflow-y: auto; text-align: center;
+}
+/* 효과의 기준점(발밑)을 무대 아래 가운데에 둔다. 큰 효과는 무대 밖으로 나가지 않게 자른다 */
+.form-stage { position: relative; width: 100%; height: 280px; overflow: hidden; }
+.form-name { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: 0; }
+.faction-heaven .form-name { color: var(--heaven); }
+.faction-abyss .form-name { color: #ff8a7d; }
+.faction-human .form-name { color: var(--human); }
+.form-line { margin: 0; font-family: var(--narrative); font-size: 16px; line-height: 1.75; color: var(--text); }
+.form-rule {
+  margin: 0; padding: 10px 14px; width: 100%;
+  border: 2px solid var(--border-glow); background: rgba(5, 4, 10, .6); font-size: 13px; line-height: 1.6;
+}
+.faction-heaven .form-rule { border-color: var(--heaven-deep); }
+.faction-abyss .form-rule { border-color: var(--abyss-deep); }
+.faction-human .form-rule { border-color: var(--human-deep); }
+
+/* 상태 바의 모습 배지 */
+.form-badge.hovertip {
+  padding: 3px 10px; font-weight: 600; border: 2px solid var(--border-glow); background: var(--bg-panel);
+}
+.form-badge.faction-heaven { color: var(--heaven); border-color: var(--heaven-deep); }
+.form-badge.faction-abyss { color: #ff8a7d; border-color: var(--abyss-deep); }
+.form-badge.faction-human { color: var(--human); border-color: var(--human-deep); }
+
+/* 전투: 마계화로 쓸 수 있는 쿨타임 스킬, 천상화의 방어 */
+.skill-btn.blood { opacity: 1; border-color: var(--abyss-deep); }
+.skill-btn.blood .pixel-sprite { filter: none; }
+.skill-btn.blood .skill-meta { color: #ff8a7d; display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+.skill-btn.guard.seraph { border-color: var(--heaven-deep); }
+.skill-btn.guard.seraph .skill-meta { color: var(--heaven); }
+.log-line.form-log.faction-heaven { color: var(--heaven); }
+.log-line.form-log.faction-abyss { color: #ff8a7d; }
+.log-line.form-log.faction-human { color: var(--human); }
+
+.form-line, .form-rule { word-break: keep-all; overflow-wrap: anywhere; }
