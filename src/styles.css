@@ -1843,6 +1843,24 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   .outcome-row { grid-template-columns: 48px minmax(0, 1fr); }
   .outcome-rate { grid-column: 2; text-align: left; }
 }
+/* 난이도 선택 상자: 브라우저 기본(흰 바탕) 대신 옆의 작은 버튼과 같은 모양 */
+.analytics-filters select {
+  background: rgba(12, 8, 20, .9); border: 2px solid var(--border); border-radius: 0;
+  color: var(--text); font-family: inherit; font-size: 12px; padding: 5px 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.analytics-filters select:focus-visible { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 2px; }
+/* 표 머리글과 아이템 이름이 한 글자씩 끊기지 않게, 한국어는 낱말 단위로만 줄을 바꾼다 */
+.pick-table th { white-space: nowrap; }
+.pick-table td:first-child { min-width: 5.5em; word-break: keep-all; }
+@media (max-width: 640px) {
+  .pick-table th, .pick-table td { padding: 10px 8px; }
+  .pick-bar { width: 36px; }
+  /* 운영 콘솔 머리줄: 돌아가기와 닉네임을 한 줄에, 제목은 그 아래 한 줄을 다 쓴다 */
+  .admin-page .setup-header { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; }
+  .admin-page .setup-header h2 { grid-column: 1 / -1; grid-row: 2; text-align: center; }
+  .admin-page .setup-header > span { text-align: right; }
+}
 
 /* ===== 이메일 인증 (가입, 내 정보) ===== */
 .email-verifier { display: flex; flex-direction: column; gap: 5px; }
