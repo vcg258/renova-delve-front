@@ -770,7 +770,6 @@ export default function GamePage() {
       {/* ===== 보상 ===== */}
       {phase === 'REWARD' && (reward ? (
         <div className="reward-panel animate-in">
-          <h3>전리품</h3>
           <p className="dim">하나만 가져갈 수 있다. 경험치 +{reward.exp}와 골드 +{reward.gold}는 이미 받았다.</p>
           {slotsFull && reward.skills.length > 0 && (
             <p className="slot-full-note">스킬 슬롯이 가득 찼다 ({skillSlots.length}/{maxSkillSlots}). 스킬을 고르면 버릴 스킬을 정한다.</p>

@@ -2192,3 +2192,17 @@ body:has(.home-page) .atmosphere .world-shade { background: rgba(12, 9, 20, .16)
   .encounter-panel.special-panel { padding: 0 10px 12px; }
   .special-stage { width: calc(100% + 20px); margin: 0 -10px -6px; height: 92px; }
 }
+
+/* ===== 화면 점검 (2026-12-20) ===== */
+/* 한글은 낱말 단위로 줄을 바꾼다. 한 낱말이 칸보다 길 때만 그 안에서 자른다 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 떠 있는 안내자 자리 */
+/* 안내자 버튼과 말풍선은 화면 오른쪽 아래에 떠 있다(아래에서 약 90px).
+   그 높이만큼 페이지 아래를 비워 두어 맨 아래 메뉴와 링크가 가려지지 않게 한다 */
+.game-page { padding-bottom: 120px; }
+@media (max-width: 640px) {
+  /* 휴대폰 홈은 스크롤이 없는 한 화면이라, 비워 두지 않으면 GitHub 링크가 안내자 버튼 밑에 깔린다 */
+  .home-page { padding-bottom: 72px; }
+}
+/* 떠 있는 안내자 자리 끝 */
