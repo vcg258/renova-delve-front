@@ -24,7 +24,7 @@ import type { ReactNode } from 'react';
 
 function Protected({ children }: { children: ReactNode }) {
   const { member, loading } = useAuth();
-  if (loading) return <div className="page-center dim">저장된 여정을 불러오는 중...</div>;
+  if (loading) return <div className="page-center dim">저장된 여정을 불러오는 중â¦</div>;
   if (!member) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 }
@@ -32,7 +32,7 @@ function Protected({ children }: { children: ReactNode }) {
 /** 관리자 전용 라우트 (서버에서도 ROLE_ADMIN으로 재검증됨) */
 function AdminOnly({ children }: { children: ReactNode }) {
   const { member, loading } = useAuth();
-  if (loading) return <div className="page-center dim">권한을 확인하는 중...</div>;
+  if (loading) return <div className="page-center dim">권한을 확인하는 중â¦</div>;
   if (!member) return <Navigate to="/auth" replace />;
   if (member.role !== 'ADMIN') return <Navigate to="/" replace />;
   return <>{children}</>;

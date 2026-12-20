@@ -60,7 +60,7 @@ export default function GuideChat({ phase }: Props) {
       const reason = axios.isAxiosError(err) && err.response?.status === 429 ? errorMessage(err) : null;
       setMessages((prev) => [...prev, {
         role: 'ai',
-        text: reason ?? '...기록자의 목소리가 닿지 않는다. (AI 응답에 실패했습니다. 잠시 후 다시 시도해주세요)',
+        text: reason ?? 'â¦기록자의 목소리가 닿지 않는다. (AI 응답에 실패했습니다. 잠시 후 다시 시도해주세요)',
       }]);
     } finally {
       setBusy(false);
@@ -107,7 +107,7 @@ export default function GuideChat({ phase }: Props) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send()}
-              placeholder="무엇이든 물어보세요..."
+              placeholder="무엇이든 물어보세요â¦"
               maxLength={300}
               disabled={busy}
             />

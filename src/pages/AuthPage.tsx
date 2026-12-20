@@ -116,7 +116,7 @@ export default function AuthPage() {
 
   const hint = (status: Availability, valid: boolean, invalidText: string, takenText: string) => {
     if (!valid) return <span className="field-hint">{invalidText}</span>;
-    if (status === 'checking') return <span className="field-hint">확인 중...</span>;
+    if (status === 'checking') return <span className="field-hint">확인 중â¦</span>;
     if (status === 'taken') return <span className="field-hint error">{takenText}</span>;
     if (status === 'ok') return <span className="field-hint ok">사용 가능합니다</span>;
     return null;
