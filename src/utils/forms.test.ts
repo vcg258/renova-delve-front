@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FORM_LOOK, awakenedIn, newForm, reflectedKeys, slotUse } from './forms';
+import { AWAKENED_FX, BLOOD_PRICE_FX, FORM_LOOK, FORM_PALETTE, awakenedFxTargets, awakenedIn, newForm, reflectedKeys, slotUse } from './forms';
+import { EFFECTS } from '../vendor/pixelfx/effects';
 import type { FormInfo } from '../api/types';
 
 const fiend: FormInfo = { code: 'FIEND', label: '마계화', rule: '규칙' };
@@ -65,5 +66,25 @@ describe('전투 기록 줄 색', () => {
     expect(formLogClass('피의 대가! HP 13만큼 피를 흘려 쿨타임을 무시한다')).toBe('form-log faction-abyss');
     expect(formLogClass('각성! 적을 쓰러뜨린 기세로 한 번 더 움직인다')).toBe('form-log faction-human');
     expect(formLogClass('[강타] 사용!')).toBe('');
+  });
+});
+
+describe('변신 규칙이 발동할 때의 효과', () => {
+  const m = (key: number, currentHp: number) => ({ key, currentHp });
+
+  it('각성이 발동한 턴에는 살아 있는 적 위에 번개를 띄운다', () => {
+    expect(awakenedFxTargets(['각성! 기세를 몰아 한 번 더 움직인다.'], [m(1, 0), m(2, 10), m(3, 4)])).toEqual([2, 3]);
+  });
+
+  it('각성이 발동하지 않았거나 남은 적이 없으면 띄우지 않는다', () => {
+    expect(awakenedFxTargets(['고블린을 베었다.'], [m(1, 10)])).toEqual([]);
+    expect(awakenedFxTargets(['각성! 기세를 몰아 한 번 더 움직인다.'], [m(1, 0)])).toEqual([]);
+  });
+
+  it('효과는 등록된 pixelfx 효과이고 세력 색을 쓴다', () => {
+    expect(EFFECTS[BLOOD_PRICE_FX.name]).toBeDefined();
+    expect(EFFECTS[AWAKENED_FX.name]).toBeDefined();
+    expect(BLOOD_PRICE_FX.options?.palette).toBe(FORM_PALETTE.FIEND.palette);
+    expect(AWAKENED_FX.options?.palette).toBe(FORM_PALETTE.AWAKENED.palette);
   });
 });
