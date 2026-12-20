@@ -47,10 +47,10 @@ const NODE_LABEL: Record<NodeType, { icon: string; label: string }> = {
 
 
 const ADVANCE_MESSAGES = [
-  '당신의 선택이 다음 장을 쓰고 있다...',
-  '머리 위에서 희미한 종소리가 울린다...',
-  '발밑에서 낮은 속삭임이 따라온다...',
-  '빛과 그림자가 당신을 지켜본다...',
+  '당신의 선택이 다음 장을 쓰고 있다â¦',
+  '머리 위에서 희미한 종소리가 울린다â¦',
+  '발밑에서 낮은 속삭임이 따라온다â¦',
+  '빛과 그림자가 당신을 지켜본다â¦',
 ];
 
 /** 달아난 뒤 적의 마지막 공격 로그를 읽을 시간 */
@@ -543,7 +543,7 @@ export default function GamePage() {
             <p className="error-text" role="alert">{error}</p>
             <button className="primary" onClick={() => resync().catch(() => navigate('/'))}>다시 시도</button>
           </>
-        ) : '천상과 마계 사이, 왕궁의 어둠 속으로 들어가는 중...'}
+        ) : '천상과 마계 사이, 왕궁의 어둠 속으로 들어가는 중â¦'}
       </div>
     );
   }
@@ -809,7 +809,7 @@ export default function GamePage() {
           </button>
         </div>
       ) : (
-        <div className="page-center dim">전리품을 헤아리는 중...</div>
+        <div className="page-center dim">전리품을 헤아리는 중â¦</div>
       ))}
 
       {/* ===== 상점 ===== */}
@@ -817,7 +817,7 @@ export default function GamePage() {
         <div className="shop-panel animate-in">
           <h3><Px s="pouch" /> 떠돌이 상인 <span className="dim small">보유 골드 {status.stateDTO.gold}</span></h3>
           {shop.length === 0 ? (
-            <p className="dim">상인이 짐을 푸는 중...</p>
+            <p className="dim">상인이 짐을 푸는 중â¦</p>
           ) : (
             <div className="shop-grid">
               {shop.map((item) => (
@@ -847,7 +847,7 @@ export default function GamePage() {
                 <Px s="spin" /> 진열품 교체 <Px s="coin" /> {rerollCost}
               </button>
             )}
-            <button className="primary" disabled={busy} onClick={exitShop}>상점을 떠나 전진한다 →</button>
+            <button className="primary" disabled={busy} onClick={exitShop}>상점을 떠나 전진한다</button>
           </div>
         </div>
       )}

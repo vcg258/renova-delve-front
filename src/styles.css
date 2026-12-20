@@ -2206,3 +2206,17 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .home-page { padding-bottom: 72px; }
 }
 /* 떠 있는 안내자 자리 끝 */
+
+/* ===== 작은 정리 (2026-12-20) ===== */
+/* 어두운 화면: 기본 스크롤바, 입력칸, 선택 상자도 어둡게 */
+html { color-scheme: dark; }
+/* 전리품, 상점 카드는 제자리에서 나타난다. 미끄러지며 커지던 등장은 옆 카드와 겹쳐 보였다 */
+.reward-card, .shop-card { animation: cardReveal .2s steps(4, end) both; }
+.reward-grid > *, .shop-grid > * { animation-delay: 0s; }
+@keyframes cardReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-card, .shop-card { animation: none; }
+}
