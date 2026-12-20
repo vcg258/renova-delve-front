@@ -2,7 +2,8 @@
 
 export type Difficulty = 'EASY' | 'NORMAL' | 'HARD' | 'HELL';
 export type Phase = 'NONE' | 'EXPLORE' | 'BATTLE' | 'ENCOUNTER' | 'REWARD' | 'SHOP' | 'REST' | 'GAMEOVER' | 'CLEAR';
-export type NodeType = 'BATTLE' | 'ELITE' | 'BOSS' | 'ENCOUNTER' | 'WRAITH' | 'CONTRACT';
+export type NodeType = 'BATTLE' | 'ELITE' | 'BOSS' | 'ENCOUNTER' | 'WRAITH' | 'CONTRACT'
+  | 'GAMBLE' | 'ALTAR' | 'HIDDEN_ROOM';
 
 /** 원정에 걸린 악마의 계약. 조항은 서버만 알고, 화면에는 서명 전에 본 작은 글씨만 온다 */
 export interface ContractInfo {
@@ -173,6 +174,18 @@ export interface SetupOptions {
   budgetPerCollection: number; // 도감 1종마다 늘어나는 예산
   maxBonusBudget: number;      // 도감 보너스 상한
   bestCleared: Difficulty | null; // 클리어한 가장 높은 난이도
+  origins?: OriginInfo[];          // 출신 (결말을 보면 열린다). 예전 서버는 보내지 않는다
+}
+
+/** 원정 준비의 출신 한 칸 (서버 값) */
+export interface OriginInfo {
+  code: string;
+  label: string;
+  effect: string;            // 시작할 때 바뀌는 것
+  condition: string | null;  // 여는 조건 (방랑자는 null)
+  faction: 'HEAVEN' | 'ABYSS' | 'HUMAN' | null;
+  budgetBonus: number;       // 원정 준비 예산 추가분
+  unlocked: boolean;
 }
 
 export interface SetupLocks {
@@ -241,6 +254,7 @@ export interface StatusDTO {
   skillSynergies?: string[]; // 발동 중인 스킬 조합 시너지 ("이름 — 설명")
   maxSkillSlots: number;    // 스킬 슬롯 상한. 가득 차면 새 스킬은 기존 스킬과 교체한다
   minSlotsToDropBasic: number; // 기본 공격을 버리거나 바꿀 수 있는 최소 스킬 수 (서버 규칙 값)
+  bloodPrice?: number | null; // 마계화일 때 쿨타임이 남은 스킬을 쓰는 데 치를 HP (아니면 없음)
   finalStage?: number;      // 마지막 스테이지 (서버 규칙 값, 예전 서버면 없음)
   alignment?: Alignment;     // 성향 (천상 / 마계 / 인간)
   pacts?: string[];          // 이번 원정에 건 서약 이름
@@ -279,6 +293,16 @@ export interface Alignment {
   tier?: number;             // 가호 단계 (0 = 없음, 1~3)
   nextTierAt?: number | null; // 다음 단계에 필요한 점수
   factions?: FactionInfo[];  // 세력별 설명과 단계표 (말풍선용)
+  form?: FormInfo | null;    // 세력 변신 (가호 2단계부터, 없으면 null)
+}
+
+export type FormCode = 'SERAPH' | 'FIEND' | 'AWAKENED';
+
+/** 세력 변신: 이름과 더해지는 전투 규칙 (서버가 정한다) */
+export interface FormInfo {
+  code: FormCode;
+  label: string;
+  rule: string;
 }
 
 export interface FactionInfo {
@@ -287,6 +311,7 @@ export interface FactionInfo {
   tendency: string;
   tiers: { tier: number; requiredScore: number; description: string }[];
   devotion?: string;  // 3단계를 넘긴 뒤 이 세력을 고를 때마다 받는 헌신 보상
+  form?: string;      // 이 세력의 변신 기준과 규칙
 }
 
 export interface BattleMonster {

@@ -7,6 +7,7 @@ import GuideChat from '../components/GuideChat';
 import KingdomScale from '../components/KingdomScale';
 import PixelSprite, { type SpriteKey } from '../components/PixelSprite';
 import Px from '../components/Px';
+import OriginPicker, { originBudgetBonus } from '../components/OriginPicker';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
 import { rarityClass } from '../utils/rarity';
@@ -92,12 +93,14 @@ export function LockedCard({ className, sprite }: { className: string; sprite: S
 }
 
 /** 아래에 붙어 따라오는 요약: 포인트와 지금 고른 것. 스크롤 중에도 무엇을 골랐는지 보이게 한다 */
-export function SetupSummary({ options, used, difficulty, weaponId, armorId, helmetId, skillIds, relicIds, pacts }: {
+export function SetupSummary({ options, used, difficulty, weaponId, armorId, helmetId, skillIds, relicIds, pacts, origin = 'WANDERER' }: {
   options: SetupOptions; used: number; difficulty: Difficulty; weaponId: number | null; armorId: number | null;
-  helmetId: number | null; skillIds: number[]; relicIds: number[]; pacts: string[];
+  helmetId: number | null; skillIds: number[]; relicIds: number[]; pacts: string[]; origin?: string;
 }) {
-  const over = used > options.budget;
+  const budget = options.budget + originBudgetBonus(options.origins, origin);
+  const over = used > budget;
   const picked = [
+    origin === 'WANDERER' ? null : options.origins?.find((o) => o.code === origin)?.label,
     DIFFICULTIES.find((d) => d.value === difficulty)?.label ?? difficulty,
     options.weapons.find((w) => w.weaponId === weaponId)?.name,
     options.armors.find((a) => a.armorId === armorId)?.name,
@@ -109,8 +112,8 @@ export function SetupSummary({ options, used, difficulty, weaponId, armorId, hel
   return (
     <div className="setup-summary" aria-live="polite">
       <span className={`setup-summary-points ${over ? 'over' : ''}`}>
-        {used} / {options.budget}pt
-        <span className="dim">{over ? ` ${used - options.budget}pt 초과` : ` 남은 ${options.budget - used}pt`}</span>
+        {used} / {budget}pt
+        <span className="dim">{over ? ` ${used - budget}pt 초과` : ` 남은 ${budget - used}pt`}</span>
       </span>
       <ul className="setup-summary-picks">
         {picked.map((name, i) => <li key={`${name}-${i}`}>{name}</li>)}
@@ -162,6 +165,7 @@ export default function SetupPage() {
   const [skillIds, setSkillIds] = useState<number[]>([]);
   const [relicIds, setRelicIds] = useState<number[]>([]);
   const [pacts, setPacts] = useState<string[]>([]);
+  const [origin, setOrigin] = useState('WANDERER');
   const [wraith, setWraith] = useState<WraithInfo | null>(null);
   const [kingdom, setKingdom] = useState<KingdomInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -192,10 +196,12 @@ export default function SetupPage() {
     return weapon + armor + helmet + skills + relics;
   }, [options, weaponId, armorId, helmetId, skillIds, relicIds]);
 
-  const overBudget = options != null && usedPoints > options.budget;
+  // 출신이 늘려 주는 예산까지 더한 총 예산 (서버 값)
+  const budget = options ? options.budget + originBudgetBonus(options.origins, origin) : 0;
+  const overBudget = options != null && usedPoints > budget;
 
   // 남은 포인트로 고를 수 없는 항목은 버튼 자체를 막는다 (서버 검증은 그대로 최종 방어선)
-  const remaining = options ? options.budget - usedPoints : 0;
+  const remaining = options ? budget - usedPoints : 0;
   const weaponCost = options?.weapons.find((w) => w.weaponId === weaponId)?.scoreCost ?? 0;
   const armorCost = options?.armors.find((a) => a.armorId === armorId)?.scoreCost ?? 0;
   const helmetCost = options?.helmets.find((h) => h.helmetId === helmetId)?.scoreCost ?? 0;
@@ -225,7 +231,7 @@ export default function SetupPage() {
     setBusy(true);
     setError(null);
     try {
-      await newGame({ difficulty, weaponId, armorId, helmetId, skillIds, relicIds, pacts });
+      await newGame({ difficulty, weaponId, armorId, helmetId, skillIds, relicIds, pacts, origin });
       navigate('/game');
     } catch (err) {
       setError(errorMessage(err));
@@ -249,7 +255,7 @@ export default function SetupPage() {
         <button className="ghost" onClick={() => navigate('/')}>← 돌아가기</button>
         <h2>원정 준비</h2>
         <div className={`budget ${overBudget ? 'over' : ''}`}>
-          스타팅 포인트 {usedPoints} / {options.budget}
+          스타팅 포인트 {usedPoints} / {budget}
           <span className="budget-left">남은 포인트 {Math.max(0, remaining)}</span>
           <span className="budget-bonus" title={`도감에 등록한 항목 1종마다 +${options.budgetPerCollection} (최대 +${options.maxBonusBudget})`}>
             {options.bonusBudget > 0 ? `도감 보너스 +${options.bonusBudget}` : '도감을 채우면 예산이 늘어납니다'}
@@ -260,6 +266,8 @@ export default function SetupPage() {
       <SetupGoals options={options} />
       {wraith && <WraithNotice wraith={wraith} />}
       {kingdom && kingdom.state !== 'BALANCE' && <KingdomScale kingdom={kingdom} compact />}
+
+      <OriginPicker origins={options.origins} value={origin} onPick={setOrigin} />
 
       <section className="setup-section">
         <h3>난이도</h3>
@@ -384,7 +392,7 @@ export default function SetupPage() {
 
       <footer className="setup-footer">
         <SetupSummary options={options} used={usedPoints} difficulty={difficulty} weaponId={weaponId} armorId={armorId}
-          helmetId={helmetId} skillIds={skillIds} relicIds={relicIds} pacts={pacts} />
+          helmetId={helmetId} skillIds={skillIds} relicIds={relicIds} pacts={pacts} origin={origin} />
         <button className="primary wide" onClick={start} disabled={overBudget || busy}>
           {busy ? '왕궁의 문이 열린다…' : overBudget ? '스타팅 포인트 초과' : '잠입 시작'}
         </button>

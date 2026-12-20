@@ -1843,6 +1843,24 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
   .outcome-row { grid-template-columns: 48px minmax(0, 1fr); }
   .outcome-rate { grid-column: 2; text-align: left; }
 }
+/* 난이도 선택 상자: 브라우저 기본(흰 바탕) 대신 옆의 작은 버튼과 같은 모양 */
+.analytics-filters select {
+  background: rgba(12, 8, 20, .9); border: 2px solid var(--border); border-radius: 0;
+  color: var(--text); font-family: inherit; font-size: 12px; padding: 5px 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.analytics-filters select:focus-visible { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 2px; }
+/* 표 머리글과 아이템 이름이 한 글자씩 끊기지 않게, 한국어는 낱말 단위로만 줄을 바꾼다 */
+.pick-table th { white-space: nowrap; }
+.pick-table td:first-child { min-width: 5.5em; word-break: keep-all; }
+@media (max-width: 640px) {
+  .pick-table th, .pick-table td { padding: 10px 8px; }
+  .pick-bar { width: 36px; }
+  /* 운영 콘솔 머리줄: 돌아가기와 닉네임을 한 줄에, 제목은 그 아래 한 줄을 다 쓴다 */
+  .admin-page .setup-header { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; }
+  .admin-page .setup-header h2 { grid-column: 1 / -1; grid-row: 2; text-align: center; }
+  .admin-page .setup-header > span { text-align: right; }
+}
 
 /* ===== 이메일 인증 (가입, 내 정보) ===== */
 .email-verifier { display: flex; flex-direction: column; gap: 5px; }
@@ -2014,3 +2032,177 @@ button.guide-hint:focus-visible { outline: 2px solid var(--gold); outline-offset
 .story-text, .encounter-text, .review-epitaph, .review-analysis, .chapter-body {
   word-break: keep-all; overflow-wrap: anywhere;
 }
+
+/* ===================== 세력 변신 (2026-12-18) =====================
+   변신하는 순간 하나에만 힘을 준다. 빛이 오는 방향이 세력마다 다르다:
+   천상은 위에서 내려오고, 마계는 땅 밑에서 올라오고, 인간은 가운데에서 터진다.
+   상태 바 배지와 전투 버튼은 기존 칩과 버튼에 세력 색 테두리와 한 줄만 더한다 */
+.swap-overlay.form-scene { background: #0c0a14; }
+.swap-overlay.form-scene.faction-heaven { background: linear-gradient(180deg, #4a3d1c 0%, #1b1626 38%, #0c0a14 100%); }
+.swap-overlay.form-scene.faction-abyss { background: linear-gradient(0deg, #4a0e12 0%, #1e0b10 40%, #0c0a14 100%); }
+.swap-overlay.form-scene.faction-human { background: radial-gradient(circle at 50% 42%, #2c3644 0%, #141821 46%, #0c0a14 100%); }
+
+.form-body {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: min(440px, 100%); max-height: 100%; overflow-y: auto; text-align: center;
+}
+/* 효과의 기준점(발밑)을 무대 아래 가운데에 둔다. 큰 효과는 무대 밖으로 나가지 않게 자른다 */
+.form-stage { position: relative; width: 100%; height: 280px; overflow: hidden; }
+.form-name { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: 0; }
+.faction-heaven .form-name { color: var(--heaven); }
+.faction-abyss .form-name { color: #ff8a7d; }
+.faction-human .form-name { color: var(--human); }
+.form-line { margin: 0; font-family: var(--narrative); font-size: 16px; line-height: 1.75; color: var(--text); }
+.form-rule {
+  margin: 0; padding: 10px 14px; width: 100%;
+  border: 2px solid var(--border-glow); background: rgba(5, 4, 10, .6); font-size: 13px; line-height: 1.6;
+}
+.faction-heaven .form-rule { border-color: var(--heaven-deep); }
+.faction-abyss .form-rule { border-color: var(--abyss-deep); }
+.faction-human .form-rule { border-color: var(--human-deep); }
+
+/* 상태 바의 모습 배지 */
+.form-badge.hovertip {
+  padding: 3px 10px; font-weight: 600; border: 2px solid var(--border-glow); background: var(--bg-panel);
+}
+.form-badge.faction-heaven { color: var(--heaven); border-color: var(--heaven-deep); }
+.form-badge.faction-abyss { color: #ff8a7d; border-color: var(--abyss-deep); }
+.form-badge.faction-human { color: var(--human); border-color: var(--human-deep); }
+
+/* 전투: 마계화로 쓸 수 있는 쿨타임 스킬, 천상화의 방어 */
+.skill-btn.blood { opacity: 1; border-color: var(--abyss-deep); }
+.skill-btn.blood .pixel-sprite { filter: none; }
+.skill-btn.blood .skill-meta { color: #ff8a7d; display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+.skill-btn.guard.seraph { border-color: var(--heaven-deep); }
+.skill-btn.guard.seraph .skill-meta { color: var(--heaven); }
+.log-line.form-log.faction-heaven { color: var(--heaven); }
+.log-line.form-log.faction-abyss { color: #ff8a7d; }
+.log-line.form-log.faction-human { color: var(--human); }
+
+.form-line, .form-rule { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ==================== 출신 (2026-12-18) ====================
+   제단화의 감실(벽감)처럼: 계단식으로 깎은 아치 안에 초상을 세운다.
+   잠긴 출신은 초상이 그림자로 남고, 효과 자리에 여는 조건이 들어간다. */
+.origin-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr);
+  gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px;
+}
+.origin-niche {
+  --tone: var(--text); --tone-deep: #3a3550;
+  scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 0 10px 12px; text-align: center;
+  background: var(--bg-card); color: inherit;
+  border: 2px solid var(--tone-deep); border-radius: 0; cursor: pointer;
+}
+.origin-niche.faction-heaven { --tone: var(--heaven); --tone-deep: var(--heaven-deep); }
+.origin-niche.faction-abyss { --tone: var(--abyss); --tone-deep: var(--abyss-deep); }
+.origin-niche.faction-human { --tone: var(--human); --tone-deep: var(--human-deep); }
+.origin-portrait {
+  display: flex; align-items: flex-end; justify-content: center;
+  width: 88px; height: 76px; margin-top: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 26%, transparent), color-mix(in srgb, var(--tone) 6%, transparent) 85%);
+  /* 둥근 아치 대신 픽셀 계단 */
+  clip-path: polygon(0 100%, 0 30%, 12% 30%, 12% 15%, 26% 15%, 26% 4%, 74% 4%, 74% 15%, 88% 15%, 88% 30%, 100% 30%, 100% 100%);
+  padding-bottom: 4px;
+}
+.origin-name { font-size: 15px; color: var(--tone); word-break: keep-all; }
+.origin-text { font-size: 12px; line-height: 1.5; color: var(--text-dim); word-break: keep-all; }
+.origin-niche:hover:not(:disabled) { border-color: var(--tone); }
+.origin-niche:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.origin-niche.selected {
+  border-color: var(--tone);
+  box-shadow: 4px 4px 0 var(--tone-deep);
+}
+.origin-niche.selected { background: #262046; }
+.origin-niche.selected .origin-text { color: var(--text); }
+.origin-niche.locked { cursor: default; border-style: dashed; background: transparent; opacity: 1; }
+.origin-niche.locked .origin-portrait .pixel-sprite { filter: brightness(0) opacity(.55); }
+.origin-niche.locked .origin-name { color: var(--text-dim); }
+
+/* ===== 메인 화면: 배경이 주인공 (2026-12-18) =====
+ * 마지막 원정에서 기운 세력의 장면(AtmosphereFX의 menu-*)이 화면을 채운다.
+ * 위는 제목, 가운데는 비우고, 행동은 엄지가 닿는 아래로 모은다.
+ * 주 버튼의 테두리와 그림자만 그 세력의 색을 따른다(tone-*). */
+body:has(.home-page) .atmosphere .world-shade { background: rgba(12, 9, 20, .16); }
+.home-page {
+  --tone: var(--gold); --tone-shadow: #6a4f14;
+  display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box;
+  padding-top: 7vh; padding-bottom: 16px;
+}
+.home-page.tone-abyss { --tone: #e0483c; --tone-shadow: #5a1410; }
+.home-page.tone-human { --tone: #a9b8c8; --tone-shadow: #2c384e; }
+.home-page .home-header { margin-bottom: 0; }
+.home-page .home-header .subtitle { max-width: 30em; text-align: center; }
+.home-sky { flex: 1 1 auto; min-height: 26vh; }
+.home-page .home-menu { gap: 12px; }
+.home-page .home-primary .menu-btn.start,
+.home-page .home-primary .menu-btn.continue { border-color: var(--tone); box-shadow: 4px 4px 0 var(--tone-shadow); }
+.home-page .home-primary .menu-btn { background: rgba(14, 10, 22, .9); }
+
+/* 기록 메뉴: 아이콘 아래 짧은 이름, 한 줄 */
+.home-page .home-nav {
+  display: flex; gap: 6px; background: none; border: 0; box-shadow: none;
+}
+.home-page .home-nav button:nth-child(n) {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 9px 2px 7px; grid-column: auto;
+  background: rgba(14, 10, 22, .86); border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--ink);
+}
+.home-page .home-nav .nav-title { font-size: 12px; white-space: nowrap; }
+.home-page .home-nav button:hover, .home-page .home-nav button:focus-visible { border-color: var(--tone); }
+
+/* 왕국의 저울: 제목 아래 칩 하나, 누르면 펼친다 */
+.kingdom-chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin-top: 10px; }
+.kingdom-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  font: inherit; font-size: 13px; color: var(--text); cursor: pointer;
+  background: rgba(14, 10, 22, .86); border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--ink);
+}
+.kingdom-chip.state-heaven_rising { border-color: #f0cf62; }
+.kingdom-chip.state-abyss_widening { border-color: #a8322c; }
+.kingdom-chip.state-human_resolve { border-color: #8a93a3; }
+.kingdom-chip[aria-expanded="true"] { box-shadow: none; transform: translate(2px, 2px); }
+.kingdom-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.home-page .kingdom-chip-wrap .kingdom-scale { margin: 0; text-align: left; }
+.home-page { padding-top: 4vh; }
+.home-page .home-header .subtitle, .home-page .home-header .dim { color: #ece2d0; }
+.home-sky { min-height: 14vh; }
+
+/* 세력별 특수 노드 (2026-12-19): 조우 판을 그 세계의 색으로 두르고, 열리는 순간 효과 하나 */
+.encounter-panel.special-panel {
+  --tone: var(--human);
+  width: min(620px, 100%); padding: 0 14px 16px;
+  background: rgba(12, 9, 18, .88); border: 2px solid var(--tone); box-shadow: 4px 4px 0 var(--ink);
+}
+.encounter-panel.special-panel.faction-heaven { --tone: var(--heaven-deep); }
+.encounter-panel.special-panel.faction-abyss { --tone: var(--abyss); }
+.encounter-panel.special-panel.faction-human { --tone: var(--human); }
+.special-stage {
+  position: relative; width: calc(100% + 28px); height: 110px; margin: 0 -14px -8px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 2px solid var(--tone);
+}
+.special-panel.faction-heaven .special-stage { background: linear-gradient(180deg, #3a3018 0%, rgba(12, 9, 18, 0) 100%); }
+.special-panel.faction-abyss .special-stage { background: linear-gradient(0deg, #3c0d10 0%, rgba(12, 9, 18, 0) 100%); }
+.special-panel.faction-human .special-stage { background: radial-gradient(circle at 50% 80%, #2c3644 0%, rgba(12, 9, 18, 0) 70%); }
+.special-panel .encounter-text { font-style: normal; }
+@media (max-width: 480px) {
+  .encounter-panel.special-panel { padding: 0 10px 12px; }
+  .special-stage { width: calc(100% + 20px); margin: 0 -10px -6px; height: 92px; }
+}
+
+/* ===== 화면 점검 (2026-12-20) ===== */
+/* 한글은 낱말 단위로 줄을 바꾼다. 한 낱말이 칸보다 길 때만 그 안에서 자른다 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 떠 있는 안내자 자리 */
+/* 안내자 버튼과 말풍선은 화면 오른쪽 아래에 떠 있다(아래에서 약 90px).
+   그 높이만큼 페이지 아래를 비워 두어 맨 아래 메뉴와 링크가 가려지지 않게 한다 */
+.game-page { padding-bottom: 120px; }
+@media (max-width: 640px) {
+  /* 휴대폰 홈은 스크롤이 없는 한 화면이라, 비워 두지 않으면 GitHub 링크가 안내자 버튼 밑에 깔린다 */
+  .home-page { padding-bottom: 72px; }
+}
+/* 떠 있는 안내자 자리 끝 */

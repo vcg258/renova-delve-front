@@ -29,7 +29,7 @@ function status(overrides: Partial<StatusDTO> = {}): StatusDTO {
       heaven: 1, abyss: 6, human: 2, dominant: 'ABYSS', tier: 2, nextTierAt: 9,
       blessing: '마계의 낙인 2단계 — 공격력 +18%, 대신 받는 피해 +12%',
       factions: [
-        { code: 'HEAVEN', label: '천상', tendency: '질서와 자비.', tiers: tiers('천상의 가호'), devotion: '성향 12를 넘긴 뒤에는 고를 때마다 최대 HP +6' },
+        { code: 'HEAVEN', label: '천상', tendency: '질서와 자비.', tiers: tiers('천상의 가호'), devotion: '성향 12를 넘긴 뒤에는 고를 때마다 최대 HP +6', form: '성향 7에 닿으면 천상화: 방패가 되돌린다' },
         { code: 'ABYSS', label: '마계', tendency: '욕망과 거래.', tiers: tiers('마계의 낙인') },
         { code: 'HUMAN', label: '인간', tendency: '의지와 실리.', tiers: tiers('인간의 의지') },
       ],
@@ -122,5 +122,26 @@ describe('StatusBar 왕국의 정세', () => {
     const html = renderToStaticMarkup(<StatusBar status={status()} />);
     expect(html).toContain('RP</span> 120');
     expect(html).toContain('랭킹 포인트(Ranking Point)');
+  });
+
+  it('변신 중이면 가호 칩 옆에 모습 배지가 붙고, 말풍선에 서버가 준 규칙이 들어간다', () => {
+    const base = status();
+    const html = renderToStaticMarkup(<StatusBar status={status({
+      alignment: { ...base.alignment!, form: { code: 'FIEND', label: '마계화', rule: '쿨타임이 남은 스킬도 HP를 치르고 쓴다' } },
+    })} />);
+
+    expect(html).toMatch(/form-badge faction-abyss[^>]*>.*마계화/);
+    expect(html).toContain('쿨타임이 남은 스킬도 HP를 치르고 쓴다');
+  });
+
+  it('변신 전이면 모습 배지가 없다', () => {
+    expect(renderToStaticMarkup(<StatusBar status={status()} />)).not.toContain('form-badge');
+  });
+
+  it('세력 말풍선에 서버가 보낸 변신 기준이 붙는다', () => {
+    const html = renderToStaticMarkup(<StatusBar status={status()} />);
+
+    expect(html).toContain('변신: 성향 7에 닿으면 천상화: 방패가 되돌린다');
+    expect(html.match(/변신: /g)).toHaveLength(1);
   });
 });

@@ -16,8 +16,14 @@ import * as poisonCloud from "./fx/nature/poison-cloud.js";
 import * as smite from "./fx/holy/smite.js";
 import * as stunned from "./fx/status/stunned.js";
 import * as poof from "./fx/spawn/poof.js";
+// 세력 변신
+import * as holyPillar from "./fx/holy/holy-pillar.js";
+import * as divineShield from "./fx/holy/divine-shield.js";
+import * as shadowFlames from "./fx/shadow/shadow-flames.js";
+import * as chargeUp from "./fx/lightning/charge-up.js";
 
 export const EFFECTS = {
   swordSlash, doubleSlash, daggerFlurry, spinSlash, heavyCleave, thrust,
   critHit, hitSpark, bluntHit, smallExplosion, flamePillar, poisonCloud, smite, stunned, poof,
+  holyPillar, divineShield, shadowFlames, chargeUp,
 };
