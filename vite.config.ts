@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { publicEnvProblems } from './src/build/publicEnv';
@@ -17,6 +18,8 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     plugins: [react()],
+    // 화면 배치 규칙 테스트(styles.test.ts)가 styles.css 원문을 읽을 수 있게 한다
+    test: { css: { include: [/styles\.css/] } },
     server: {
       port: 5173,
       proxy: {
