@@ -25,3 +25,22 @@ describe('화면 배치 규칙', () => {
     expect(lastBlock(block, '.home-page')).toMatch(/padding-bottom:\s*(7\d|8\d)px/);
   });
 });
+
+describe('작은 정리 (2026-12-20)', () => {
+  it('어두운 화면임을 브라우저에 알려 기본 스크롤바와 입력칸도 어둡게 그린다', () => {
+    expect(lastBlock(css, 'html')).toMatch(/color-scheme:\s*dark/);
+  });
+
+  it('전리품과 상점 카드는 자리를 움직이지 않고 나타나 서로 겹치지 않는다', () => {
+    // 움직임 줄이기용 'none'을 뺀 마지막 등장 애니메이션
+    const names = [...css.matchAll(/\.reward-card, \.shop-card\s*\{[^}]*animation:\s*([\w-]+)/g)]
+      .map((m) => m[1]).filter((n) => n !== 'none');
+    const name = names[names.length - 1];
+    expect(name).toBeDefined();
+    expect(name).not.toBe('monsterAppear');
+    const frames = css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? '';
+    expect(frames).not.toBe('');
+    expect(frames).not.toContain('transform');
+  });
+});
+

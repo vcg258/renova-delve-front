@@ -103,7 +103,7 @@ export default function AdminPage() {
   };
 
   const runSync = (force: boolean) => act(async () => {
-    notify('동기화 중...');
+    notify('동기화 중â¦');
     notify(await syncVectorStore(force));
   });
 

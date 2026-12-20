@@ -43,7 +43,7 @@ export default function RankingPage() {
       </div>
 
       {loading ? (
-        <p className="dim page-center">기록을 뒤지는 중...</p>
+        <p className="dim page-center">기록을 뒤지는 중â¦</p>
       ) : rows.length === 0 ? (
         <p className="dim page-center">아직 이 난이도의 생존 기록이 없다.</p>
       ) : (
