@@ -1,5 +1,6 @@
-import type { SkillDTO } from '../api/types';
+import type { FormCode, SkillDTO } from '../api/types';
 import type { PixelFxSpec } from '../components/PixelFx';
+import { FORM_PALETTE } from './forms';
 
 /*
  * 스킬 -> 전투 이펙트(pixelfx).
@@ -72,8 +73,17 @@ function fallbackFx(skill: SkillDTO): PixelFxSpec {
     : SKILL_FX['기본 공격'];
 }
 
-export function skillFx(skill: SkillDTO): PixelFxSpec {
-  return SKILL_FX[skill.name] ?? fallbackFx(skill);
+/**
+ * 스킬의 이펙트. 변신 중이면 칼날색(금빛이거나 색을 정하지 않은) 스킬을 그 세력의 색으로 칠한다.
+ * 상태이상을 거는 스킬과 제 색이 따로 있는 스킬(마계의 계약검 등)은 색이 정보라 그대로 둔다.
+ */
+export function skillFx(skill: SkillDTO, form?: FormCode | null): PixelFxSpec {
+  const spec = SKILL_FX[skill.name] ?? fallbackFx(skill);
+  if (!form || skill.statusEffect) return spec;
+  const palette = spec.options?.palette;
+  if (palette !== undefined && palette !== BLADE) return spec;
+  const look = FORM_PALETTE[form];
+  return { ...spec, options: { ...spec.options, palette: look.palette, sparks: look.sparks } };
 }
 
 /** 화염 폭탄류 소모품 */

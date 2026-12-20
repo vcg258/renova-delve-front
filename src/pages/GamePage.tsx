@@ -26,7 +26,7 @@ import TutorialDialog from '../components/TutorialDialog';
 import PrologueDialog from '../components/PrologueDialog';
 import MissionLine from '../components/MissionLine';
 import FormDialog from '../components/FormDialog';
-import { REFLECT_FX, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
+import { AWAKENED_FX, BLOOD_PRICE_FX, REFLECT_FX, awakenedFxTargets, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
 import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
@@ -326,6 +326,9 @@ export default function GamePage() {
     // 천상화: 방패가 되돌린 적에게 빛의 방패
     const reflected = reflectedKeys(result.log, before);
     if (reflected.length > 0) playFx(REFLECT_FX, reflected);
+    // 각성: 한 번 더 움직일 때 남은 적 위에 강철 번개
+    const awakened = awakenedFxTargets(result.log, result.monsters);
+    if (awakened.length > 0) playFx(AWAKENED_FX, awakened);
     setMonsters(result.monsters);
     setStatus(result.status);
 
@@ -368,14 +371,17 @@ export default function GamePage() {
     const prevHp = status?.characterDTO?.currentHp ?? 0;
 
     // 이펙트를 즉시 재생해 타격감을 살리고, 서버가 거절하면 거둔다
-    let fxId: number | null = null;
+    // 변신 중이면 스킬 이펙트가 세력 색이 되고, 마계화로 피를 내고 쓰면 검붉은 불이 겹친다
+    const fxIds: number[] = [];
     if (slot) {
-      const spec = skillFx(slot.skill);
+      const spec = skillFx(slot.skill, status?.alignment?.form?.code);
       const aliveKeys = monsters.filter((m) => m.currentHp > 0).map((m) => m.key);
-      const targets = slot.skill.target === 'EnemyAll'
+      const targets = (slot.skill.target === 'EnemyAll'
         ? aliveKeys
-        : [selectedTarget != null && aliveKeys.includes(selectedTarget) ? selectedTarget : aliveKeys[0]];
-      fxId = playFx(spec, targets.filter((t): t is number => t != null));
+        : [selectedTarget != null && aliveKeys.includes(selectedTarget) ? selectedTarget : aliveKeys[0]])
+        .filter((t): t is number => t != null);
+      fxIds.push(playFx(spec, targets));
+      if (slotUse(slot, slot.skill.target, status?.bloodPrice, prevHp).blood) fxIds.push(playFx(BLOOD_PRICE_FX, targets));
     }
 
     const targetsParam = selectedTarget != null ? [selectedTarget] : [];
@@ -383,7 +389,7 @@ export default function GamePage() {
     try {
       result = await useSkill(slotId, targetsParam);
     } catch (err) {
-      if (fxId != null) cancelFx(fxId);
+      fxIds.forEach(cancelFx);
       throw err;
     }
     handleTurnResult(result, before, prevHp);
