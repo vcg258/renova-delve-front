@@ -240,7 +240,7 @@ export default function SetupPage() {
   };
 
   if (!options) {
-    return <div className="page-center dim">{error ?? '장비 목록을 불러오는 중â¦'}</div>;
+    return <div className="page-center dim">{error ?? '장비 목록을 불러오는 중…'}</div>;
   }
 
   const pactBonus = (options.pacts ?? [])

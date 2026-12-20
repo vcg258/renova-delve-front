@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
         <h1 className="game-title"><span className="t-heaven">Renova</span> <span className="amp">&amp;</span> <span className="t-abyss">Delve</span></h1>
         <h2 className="auth-heading">비밀번호 재설정</h2>
 
-        {stage === 'checking' && <p className="recovery-note">링크를 확인하는 중â¦</p>}
+        {stage === 'checking' && <p className="recovery-note">링크를 확인하는 중…</p>}
 
         {stage === 'invalid' && (
           <>
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
               {passwordConfirm.length > 0 && !pwMatch && <span className="field-hint error">비밀번호가 일치하지 않습니다</span>}
             </div>
             <button className="primary wide" disabled={busy || !pwValid || !pwMatch} onClick={submit}>
-              {busy ? 'â¦' : '비밀번호 바꾸기'}
+              {busy ? '…' : '비밀번호 바꾸기'}
             </button>
           </>
         )}
