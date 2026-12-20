@@ -51,7 +51,7 @@ export default function ChroniclePage() {
       </p>
 
       {error && <p className="dim">연대기를 불러오지 못했다.</p>}
-      {!error && chapters === null && <p className="dim">책장을 넘기는 중â¦</p>}
+      {!error && chapters === null && <p className="dim">책장을 넘기는 중…</p>}
       {chapters !== null && chapters.length === 0 && (
         <p className="dim chronicle-empty">아직 빈 책이다. 첫 원정이 끝나면 첫 장이 쓰인다.</p>
       )}

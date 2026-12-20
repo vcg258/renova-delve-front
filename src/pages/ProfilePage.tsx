@@ -126,7 +126,7 @@ export default function ProfilePage() {
     });
   };
 
-  if (!member) return <div className="page-center dim">불러오는 중â¦</div>;
+  if (!member) return <div className="page-center dim">불러오는 중…</div>;
 
   return (
     <div className="page profile-page">

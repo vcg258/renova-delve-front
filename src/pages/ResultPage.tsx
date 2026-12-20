@@ -32,7 +32,7 @@ export default function ResultPage() {
   }
 
   if (!summary) {
-    return <div className="page-center dim">이번 여정을 기록하는 중â¦</div>;
+    return <div className="page-center dim">이번 여정을 기록하는 중…</div>;
   }
 
   return (
@@ -56,7 +56,7 @@ export default function ResultPage() {
           <TypewriterText text={summary.narrative} speed={25} />
         </div>
 
-        {reviewLoading && <p className="dim small">기록관이 이번 여정을 평가하는 중â¦</p>}
+        {reviewLoading && <p className="dim small">기록관이 이번 여정을 평가하는 중…</p>}
         {review && (
           <div className="review-box">
             <span className="review-title">「{review.title}」</span>

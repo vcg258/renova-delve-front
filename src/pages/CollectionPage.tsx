@@ -42,8 +42,8 @@ export default function CollectionPage() {
         <span />
       </header>
 
-      {error && <p className="dim page-center">도감을 펼칠 수 없다â¦</p>}
-      {!data && !error && <p className="dim page-center">먼지 쌓인 도감을 펼치는 중â¦</p>}
+      {error && <p className="dim page-center">도감을 펼칠 수 없다…</p>}
+      {!data && !error && <p className="dim page-center">먼지 쌓인 도감을 펼치는 중…</p>}
 
       {data && (
         <div className="collection-sections">
