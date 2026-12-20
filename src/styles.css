@@ -2220,3 +2220,8 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .reward-card, .shop-card { animation: none; }
 }
+
+/* ===== 휴대폰 전투 이펙트 넘침 (2026-12-20) =====
+   이펙트 캔버스는 화면보다 넓을 수 있다. 넘친 가로 폭을 앱 가장자리에서 잘라 휴대폰 화면이 축소되지 않게 한다.
+   hidden은 스크롤 상자를 만들어 상태 바 sticky가 풀리므로 clip을 쓴다 */
+#root { overflow-x: clip; }

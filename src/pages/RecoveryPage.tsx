@@ -93,7 +93,7 @@ export default function RecoveryPage() {
             {error && <p className="auth-message">{error}</p>}
 
             <button className="primary wide" disabled={busy || !canSubmit} onClick={submit}>
-              {busy ? 'â¦' : kind === 'id' ? '아이디를 메일로 받기' : '재설정 링크 받기'}
+              {busy ? '…' : kind === 'id' ? '아이디를 메일로 받기' : '재설정 링크 받기'}
             </button>
 
             <p className="auth-switch">

@@ -18,6 +18,14 @@ describe('화면 문구', () => {
     expect(found).toEqual([]);
   });
 
+  it('UTF-8 글자가 한 번 더 인코딩돼 깨진 채로 들어가지 않는다 (줄임표가 â로 보이는 문제)', () => {
+    const found = Object.entries(sources).flatMap(([file, src]) =>
+      src.split('\n')
+        .filter((line) => /[\u00c2\u00c3][\u0080-\u00bf]|\u00e2\u0080/.test(line))
+        .map((line) => `${file}: ${line.trim()}`));
+    expect(found).toEqual([]);
+  });
+
   it('버튼 문구 끝에 화살표를 붙이지 않는다', () => {
     const found = Object.entries(sources).flatMap(([file, src]) =>
       codeLines(src)
