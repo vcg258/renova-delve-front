@@ -17,7 +17,7 @@ function status(overrides: Partial<StatusDTO> = {}): StatusDTO {
     ],
     equipmentDTO: {
       equipId: 1,
-      weapon: { weaponId: 3, name: '멸망의 지팡이', type: 'STAFF', atkBonus: 12, specialEffect: 0, scoreCost: 0, description: '' },
+      weapon: { weaponId: 3, name: '멸망의 지팡이', type: 'STAFF', atkBonus: 12, scoreCost: 0, description: '' },
       armor: null,
       helmet: null,
     },
