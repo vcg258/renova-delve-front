@@ -20,6 +20,7 @@ import GuideChat from '../components/GuideChat';
 import PixelSprite from '../components/PixelSprite';
 import Px from '../components/Px';
 import HoverTip from '../components/HoverTip';
+import TraitLines from '../components/TraitLines';
 import Dialog from '../components/Dialog';
 import InventoryDialog from '../components/InventoryDialog';
 import TutorialDialog from '../components/TutorialDialog';
@@ -31,7 +32,7 @@ import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
 import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils/sprites';
 import { allSkillsCooling, dropBlockReason } from '../utils/skills';
-import { compareTrend, equipmentCompare, groupConsumables } from '../utils/inventory';
+import { compareTrend, equipmentCompare, groupConsumables, lostTraits } from '../utils/inventory';
 import { rarityClass, rarityKind } from '../utils/rarity';
 import { isEncounterNode, specialLook } from '../utils/specialNodes';
 
@@ -828,6 +829,10 @@ export default function GamePage() {
                   <span className="reward-desc">{item.description}</span>
                   {equipmentCompare(item) && (
                     <span className={`equip-compare ${compareTrend(item)}`}>{equipmentCompare(item)}</span>
+                  )}
+                  <TraitLines traits={item.traits} />
+                  {lostTraits(item).length > 0 && (
+                    <span className="trait-loss">바꾸면 사라짐 <TraitLines traits={lostTraits(item)} /></span>
                   )}
                   <button className="buy-btn"
                     disabled={busy || item.sold || status.stateDTO.gold < item.price}

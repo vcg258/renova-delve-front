@@ -37,7 +37,7 @@ describe('원정 준비의 다음 목표', () => {
 
 describe('원정 준비의 아래 요약', () => {
   const opts = options({
-    weapons: [{ weaponId: 1, name: '낡은 검', type: 'SWORD', atkBonus: 2, specialEffect: 0, scoreCost: 0, description: '' }],
+    weapons: [{ weaponId: 1, name: '낡은 검', type: 'SWORD', atkBonus: 2, scoreCost: 0, description: '' }],
     skills: [{ skillId: 7, name: '헬파이어', target: 'EnemyAll', attackCount: 1, coefficient: 1.2, cost: 300, cooldown: 3,
       statusEffect: 2, effectStack: 1, description: '', basic: false }],
     pacts: [{ code: 'NO_SHOP', title: '상인 없는 길', description: '', scoreBonusPercent: 15 }],

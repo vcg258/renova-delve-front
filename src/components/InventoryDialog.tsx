@@ -4,6 +4,7 @@ import { armorSprite, consumableSprite, helmetSprite, relicSprite, skillSprite, 
 import Dialog from './Dialog';
 import PixelSprite from './PixelSprite';
 import Px from './Px';
+import TraitLines from './TraitLines';
 
 const RARITY_LABEL: Record<string, string> = { COMMON: '흔한 유물', RARE: '희귀한 유물', EPIC: '전설의 유물' };
 
@@ -21,17 +22,17 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
   const gear = [
     {
       part: '무기', stat: '공격',
-      item: equipment?.weapon ? { name: equipment.weapon.name, bonus: equipment.weapon.atkBonus, description: equipment.weapon.description,
+      item: equipment?.weapon ? { name: equipment.weapon.name, bonus: equipment.weapon.atkBonus, description: equipment.weapon.description, traits: equipment.weapon.traits,
         sprite: weaponSprite(equipment.weapon.type, equipment.weapon.name) } : null,
     },
     {
       part: '갑옷', stat: '방어',
-      item: equipment?.armor ? { name: equipment.armor.name, bonus: equipment.armor.defBonus, description: equipment.armor.description,
+      item: equipment?.armor ? { name: equipment.armor.name, bonus: equipment.armor.defBonus, description: equipment.armor.description, traits: equipment.armor.traits,
         sprite: armorSprite(equipment.armor.type) } : null,
     },
     {
       part: '투구', stat: '최대 체력',
-      item: equipment?.helmet ? { name: equipment.helmet.name, bonus: equipment.helmet.hpBonus, description: equipment.helmet.description,
+      item: equipment?.helmet ? { name: equipment.helmet.name, bonus: equipment.helmet.hpBonus, description: equipment.helmet.description, traits: equipment.helmet.traits,
         sprite: helmetSprite(equipment.helmet.type) } : null,
     },
   ];
@@ -59,6 +60,7 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
                     <span className="inventory-name">{item.name}</span>
                     <span className="inventory-bonus">{stat} +{item.bonus}</span>
                     {item.description && <span className="inventory-desc dim small">{item.description}</span>}
+                    <TraitLines traits={item.traits} />
                   </>
                 ) : <span className="dim">비어 있다</span>}
               </li>

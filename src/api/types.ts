@@ -78,12 +78,19 @@ export interface AdminStats {
   topRankings: RankingRow[];
 }
 
+/** 장비의 특색: 종류마다 하나인 특성, 또는 영웅 장비의 고유 효과 */
+export interface EquipmentTrait {
+  title: string;
+  description: string;
+  unique: boolean; // 영웅 장비의 고유 효과면 true
+}
+
 export interface WeaponDTO {
   weaponId: number;
   name: string;
   type: string;
   atkBonus: number;
-  specialEffect: number;
+  traits?: EquipmentTrait[] | null; // 특색. 잠긴 항목이면 null
   scoreCost: number;
   description: string;
   rarity?: Rarity; // 등급 (서버 v0.12.0부터)
@@ -94,7 +101,7 @@ export interface ArmorDTO {
   name: string;
   type: string;
   defBonus: number;
-  specialEffect: number;
+  traits?: EquipmentTrait[] | null; // 특색. 잠긴 항목이면 null
   scoreCost: number;
   description: string;
   rarity?: Rarity; // 등급 (서버 v0.12.0부터)
@@ -105,7 +112,7 @@ export interface HelmetDTO {
   name: string;
   type: string;
   hpBonus: number;
-  specialEffect: number;
+  traits?: EquipmentTrait[] | null; // 특색. 잠긴 항목이면 null
   scoreCost: number;
   description: string;
   rarity?: Rarity; // 등급 (서버 v0.12.0부터)
@@ -377,6 +384,8 @@ export interface ShopItem {
   sold: boolean;
   bonus?: number | null;        // 장비의 능력치 보너스 (장비가 아니면 null)
   currentBonus?: number | null; // 지금 착용 중인 같은 부위 장비의 보너스
+  traits?: EquipmentTrait[] | null;        // 장비의 특색 (장비가 아니면 null)
+  currentTraits?: EquipmentTrait[] | null; // 지금 착용 중인 같은 부위 장비의 특색
   rarity?: Rarity | null;       // 등급 (소모품은 null)
 }
 

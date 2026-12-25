@@ -1,4 +1,4 @@
-import type { ConsumableDTO, ConsumableInventoryDTO, ShopItem } from '../api/types';
+import type { ConsumableDTO, ConsumableInventoryDTO, EquipmentTrait, ShopItem } from '../api/types';
 
 /** 같은 소모품 여러 칸을 한 줄로 묶은 것. 쓸 때는 그중 첫 칸을 쓴다 */
 export interface ConsumableStack {
@@ -38,4 +38,19 @@ export function compareTrend(item: Pick<ShopItem, 'bonus' | 'currentBonus'>): 'u
   if (item.bonus == null) return null;
   const current = item.currentBonus ?? 0;
   return item.bonus > current ? 'up' : item.bonus < current ? 'down' : 'same';
+}
+
+/** 이 장비로 바꾸면 사라지는 특색 */
+export function lostTraits(item: Pick<ShopItem, 'traits' | 'currentTraits'>): EquipmentTrait[] {
+  const next = new Set((item.traits ?? []).map((t) => t.title));
+  return (item.currentTraits ?? []).filter((t) => !next.has(t.title));
+}
+
+/** 같은 종류 장비 묶음이 함께 갖는 특성. 모두 잠겨 있으면(서버가 가려 보냄) null */
+export function kindTrait(items: { traits?: EquipmentTrait[] | null }[]): EquipmentTrait | null {
+  for (const item of items) {
+    const trait = item.traits?.find((t) => !t.unique);
+    if (trait) return trait;
+  }
+  return null;
 }
