@@ -355,6 +355,7 @@ export interface EncounterInfo {
   text: string;
   choices: string[];
   factions?: (Faction | '')[]; // 각 선택지가 속한 세력 (choices와 같은 순서)
+  uncollected?: boolean[];     // 이름을 밝힌 유물이 도감에 없는지 (choices와 같은 순서)
 }
 
 export interface NodeInfo {
@@ -373,6 +374,8 @@ export interface RewardView {
   skills: SkillInfo[];
   relics: RelicDTO[];
   consumables: ConsumableDTO[];
+  uncollectedSkillIds?: number[]; // 후보 중 도감에 없는 스킬
+  uncollectedRelicIds?: number[]; // 후보 중 도감에 없는 유물
 }
 
 export interface ShopItem {
@@ -387,6 +390,7 @@ export interface ShopItem {
   traits?: EquipmentTrait[] | null;        // 장비의 특색 (장비가 아니면 null)
   currentTraits?: EquipmentTrait[] | null; // 지금 착용 중인 같은 부위 장비의 특색
   rarity?: Rarity | null;       // 등급 (소모품은 null)
+  uncollected?: boolean;        // 도감에 없는 장비·스킬·유물
 }
 
 export interface GameSummary {
@@ -485,6 +489,7 @@ export interface EncounterOutcome {
   text: string;
   status: StatusDTO;
   phase: Phase;
+  firstRelic?: string | null; // 이 선택으로 도감에 처음 등록한 유물 이름
 }
 
 export interface RankingRow {
