@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getKingdom, getSetupOptions, getWraith, newGame } from '../api/game';
 import { errorMessage } from '../api/client';
-import type { Difficulty, KingdomInfo, SetupOptions, WraithInfo } from '../api/types';
+import type { EquipmentTrait, Difficulty, KingdomInfo, SetupOptions, WraithInfo } from '../api/types';
 import GuideChat from '../components/GuideChat';
 import KingdomScale from '../components/KingdomScale';
 import PixelSprite, { type SpriteKey } from '../components/PixelSprite';
 import Px from '../components/Px';
+import TraitLines from '../components/TraitLines';
+import { kindTrait } from '../utils/inventory';
 import OriginPicker, { originBudgetBonus } from '../components/OriginPicker';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
@@ -123,17 +125,27 @@ export function SetupSummary({ options, used, difficulty, weaponId, armorId, hel
 }
 
 /** 종류별 묶음. 묶음마다 작은 제목을 달고 카드는 등급순으로 놓는다 */
-function KindGroups<T>({ groups, render }: { groups: KindGroup<T>[]; render: (item: T) => ReactNode }) {
+function KindGroups<T>({ groups, render, traitOf }: {
+  groups: KindGroup<T>[];
+  render: (item: T) => ReactNode;
+  /** 묶음이 함께 갖는 특성 (장비만). 제목 옆에 한 번만 적는다 */
+  traitOf?: (items: T[]) => EquipmentTrait | null;
+}) {
   return (
     <>
       {groups.map((g) => (
         <div key={g.kind} className="option-group">
-          <h4 className="option-group-title">{g.label}</h4>
+          <h4 className="option-group-title">{g.label} <KindTraitNote trait={traitOf?.(g.items)} /></h4>
           <div className="option-row">{g.items.map(render)}</div>
         </div>
       ))}
     </>
   );
+}
+
+/** 종류 이름 옆의 특성 한 줄 */
+function KindTraitNote({ trait }: { trait?: EquipmentTrait | null }) {
+  return trait ? <span className="kind-trait"><b>{trait.title}</b> {trait.description}</span> : null;
 }
 
 /** 지난 원정에서 쓰러진 자리에 남은 망령 안내. 나타날 노드는 알려 주지 않는다 */
@@ -285,7 +297,7 @@ export default function SetupPage() {
 
       <section className="setup-section">
         <h3>무기</h3>
-        <KindGroups groups={groupByKind(options.weapons, (w) => w.type, WEAPON_KINDS, (w) => w.rarity,
+        <KindGroups traitOf={kindTrait} groups={groupByKind(options.weapons, (w) => w.type, WEAPON_KINDS, (w) => w.rarity,
           (w) => lockedLast(options.locked?.weapons, w.weaponId, w.scoreCost), (w) => w.name)} render={(w) => isLocked(options.locked?.weapons, w.weaponId) ? (
             <LockedCard key={w.weaponId} className={rarityClass(w.rarity)} sprite={weaponSprite(w.type)} />
           ) : (
@@ -295,13 +307,14 @@ export default function SetupPage() {
               onClick={() => setWeaponId(w.weaponId)} title={w.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={weaponSprite(w.type, w.name)} size={32} /> {w.name}</span>
               <span className="option-desc"><span><Px s="sword" /> 공격 +{w.atkBonus}</span><span className="option-cost">{w.scoreCost}pt</span></span>
+              <TraitLines traits={w.traits?.filter((t) => t.unique)} />
             </OptionCard>
         )} />
       </section>
 
       <section className="setup-section">
         <h3>갑옷</h3>
-        <KindGroups groups={groupByKind(options.armors, (a) => a.type, ARMOR_KINDS, (a) => a.rarity,
+        <KindGroups traitOf={kindTrait} groups={groupByKind(options.armors, (a) => a.type, ARMOR_KINDS, (a) => a.rarity,
           (a) => lockedLast(options.locked?.armors, a.armorId, a.scoreCost), (a) => a.name)} render={(a) => isLocked(options.locked?.armors, a.armorId) ? (
             <LockedCard key={a.armorId} className={rarityClass(a.rarity)} sprite={armorSprite(a.type)} />
           ) : (
@@ -311,13 +324,14 @@ export default function SetupPage() {
               onClick={() => setArmorId(a.armorId)} title={a.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={armorSprite(a.type)} size={32} /> {a.name}</span>
               <span className="option-desc"><span><Px s="crest:steel" /> 방어 +{a.defBonus}</span><span className="option-cost">{a.scoreCost}pt</span></span>
+              <TraitLines traits={a.traits?.filter((t) => t.unique)} />
             </OptionCard>
         )} />
       </section>
 
       <section className="setup-section">
         <h3>투구</h3>
-        <KindGroups groups={groupByKind(options.helmets, (h) => h.type, HELMET_KINDS, (h) => h.rarity,
+        <KindGroups traitOf={kindTrait} groups={groupByKind(options.helmets, (h) => h.type, HELMET_KINDS, (h) => h.rarity,
           (h) => lockedLast(options.locked?.helmets, h.helmetId, h.scoreCost), (h) => h.name)} render={(h) => isLocked(options.locked?.helmets, h.helmetId) ? (
             <LockedCard key={h.helmetId} className={rarityClass(h.rarity)} sprite={helmetSprite(h.type)} />
           ) : (
@@ -327,6 +341,7 @@ export default function SetupPage() {
               onClick={() => setHelmetId(h.helmetId)} title={h.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={helmetSprite(h.type)} size={32} /> {h.name}</span>
               <span className="option-desc"><span><Px s="heart" /> 체력 +{h.hpBonus}</span><span className="option-cost">{h.scoreCost}pt</span></span>
+              <TraitLines traits={h.traits?.filter((t) => t.unique)} />
             </OptionCard>
         )} />
       </section>

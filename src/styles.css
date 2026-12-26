@@ -1709,6 +1709,14 @@ a.link-btn { display: inline; }
 .equip-compare.up { color: var(--hp); }
 .equip-compare.down { color: var(--abyss); }
 
+/* 장비 특색: 종류 특성은 본문색, 영웅 장비의 고유 효과는 금색 */
+.gear-traits { display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.5; color: var(--text-dim); text-align: left; }
+.gear-trait b, .kind-trait b { margin-right: 3px; color: var(--text); font-weight: normal; }
+.gear-trait.unique b { color: var(--gold); }
+.kind-trait { margin-left: 6px; font-size: 12px; font-weight: normal; color: var(--text-dim); }
+.trait-loss { padding-top: 6px; font-size: 12px; color: var(--abyss); border-top: 2px solid var(--border); }
+.inventory-gear .gear-traits { grid-column: 3 / -1; }
+
 .inventory-panel { max-width: 640px; }
 .inventory-stats { margin: 0; text-align: center; }
 .inventory-stats b { color: var(--gold); }
