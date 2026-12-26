@@ -3,7 +3,7 @@
 AI 스토리텔링 기반 로그라이크 웹게임 [Renova & Delve](https://github.com/vcg258/RenovaNDelve)의 화면입니다.
 
 - **플레이**: https://renovandelve.duckdns.org
-- **현재 버전**: v0.11.0 (베타). 백엔드와 같은 버전 번호를 씁니다.
+- **현재 버전**: v0.12.0 (베타). 백엔드와 같은 버전 번호를 씁니다.
 - 프로젝트 소개와 이력은 백엔드 [README](https://github.com/vcg258/RenovaNDelve#readme), 버전별 변경 내역은 [CHANGELOG](https://github.com/vcg258/RenovaNDelve/blob/main/CHANGELOG.md)에 있습니다.
 
 > 팀 프로젝트(2026-05, 약 한 달) 때도 프론트엔드는 구현돼 있었지만, 프로젝트가 중단되며 저장소째 폐기되어 코드가 남아 있지 않습니다. 이 저장소는 v0.2.0부터 LLM에게 지시하고 검토하는 방식으로 처음부터 다시 만든 것입니다.
