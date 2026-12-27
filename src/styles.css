@@ -2233,3 +2233,30 @@ html { color-scheme: dark; }
    이펙트 캔버스는 화면보다 넓을 수 있다. 넘친 가로 폭을 앱 가장자리에서 잘라 휴대폰 화면이 축소되지 않게 한다.
    hidden은 스크롤 상자를 만들어 상태 바 sticky가 풀리므로 clip을 쓴다 */
 #root { overflow-x: clip; }
+
+/* ===== 미획득과 최초 획득 (2026-12-26) =====
+   점선은 도감의 빈칸, 채운 금색은 채워진 칸이다 */
+.uncollected-mark {
+  display: inline-block; margin-left: 4px; padding: 0 5px;
+  border: 1px dashed var(--text-dim); color: var(--text);
+  font-size: 11px; line-height: 16px; white-space: nowrap;
+}
+.first-get-area {
+  position: fixed; left: 16px; right: 16px; bottom: 28px; z-index: 60;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.first-get {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: var(--gold); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: var(--hard-shadow);
+  animation: cardReveal .2s steps(4, end) both;
+}
+.first-get strong, .first-get-note { display: block; }
+.first-get-note { font-size: 12px; }
+@media (max-width: 640px) {
+  /* 오른쪽 아래 안내자 버튼 자리를 비켜 간다 */
+  .first-get-area { right: 76px; bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-get { animation: none; }
+}

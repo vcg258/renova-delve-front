@@ -27,6 +27,7 @@ import TutorialDialog from '../components/TutorialDialog';
 import PrologueDialog from '../components/PrologueDialog';
 import MissionLine from '../components/MissionLine';
 import FormDialog from '../components/FormDialog';
+import { FirstGetNotice, UncollectedMark } from '../components/CodexMark';
 import { AWAKENED_FX, BLOOD_PRICE_FX, REFLECT_FX, awakenedFxTargets, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
 import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
@@ -34,6 +35,7 @@ import { consumableSprite, relicSprite, shopSprite, skillSprite } from '../utils
 import { allSkillsCooling, dropBlockReason } from '../utils/skills';
 import { compareTrend, equipmentCompare, groupConsumables, lostTraits } from '../utils/inventory';
 import { rarityClass, rarityKind } from '../utils/rarity';
+import { firstRewardName } from '../utils/codex';
 import { isEncounterNode, specialLook } from '../utils/specialNodes';
 
 const NODE_LABEL: Record<NodeType, { icon: string; label: string }> = {
@@ -56,6 +58,8 @@ const ADVANCE_MESSAGES = [
 
 /** 달아난 뒤 적의 마지막 공격 로그를 읽을 시간 */
 const FLEE_EXIT_DELAY_MS = 900;
+/** 최초 획득 안내를 보여 주는 시간 */
+const FIRST_GET_MS = 4000;
 
 /** 갈림길 선택지 (수치는 서버 PathChoice와 동일. 실제 적용은 서버가 한다) */
 const PATHS: { value: PathChoice; icon: string; title: string; desc: string; className: string }[] = [
@@ -182,6 +186,14 @@ export default function GamePage() {
   const [fxList, setFxList] = useState<ActiveFx[]>([]);
   const [damageMap, setDamageMap] = useState<Record<number, number>>({});
   const [playerHitTick, setPlayerHitTick] = useState(0);
+  // 이름만 두지 않고 객체로 두어, 연달아 얻으면 안내 시간이 새로 시작된다
+  const [firstGet, setFirstGet] = useState<{ name: string } | null>(null);
+
+  useEffect(() => {
+    if (!firstGet) return;
+    const timer = setTimeout(() => setFirstGet(null), FIRST_GET_MS);
+    return () => clearTimeout(timer);
+  }, [firstGet]);
   const damageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fxSeqRef = useRef(0);
 
@@ -462,6 +474,7 @@ export default function GamePage() {
     const outcome = await chooseEncounter(index);
     setStatus(outcome.status);
     setStory(outcome.text);
+    if (outcome.firstRelic) setFirstGet({ name: outcome.firstRelic });
     setEncounter(null);
     if (outcome.phase === 'GAMEOVER') {
       setTimeout(() => navigate('/result'), 1900);
@@ -471,7 +484,9 @@ export default function GamePage() {
   });
 
   const takeReward = (itemType: ItemType, itemId: number | null, replaceSlotId: number | null = null) => guard(async () => {
+    const first = firstRewardName(reward, itemType, itemId);
     const newStatus = await selectReward(itemType, itemId, replaceSlotId);
+    if (first) setFirstGet({ name: first });
     setStatus(newStatus);
     setReward(null);
     setPathNote(null);
@@ -491,9 +506,10 @@ export default function GamePage() {
 
   const purchase = (item: ShopItem, replaceSlotId: number | null = null) => guard(async () => {
     const newStatus = await buyItem(item.itemType, item.itemId, replaceSlotId);
+    if (item.uncollected) setFirstGet({ name: item.name });
     setStatus(newStatus);
     setShop((prev) => prev.map((s) =>
-      s.itemType === item.itemType && s.itemId === item.itemId ? { ...s, sold: true } : s));
+      s.itemType === item.itemType && s.itemId === item.itemId ? { ...s, sold: true, uncollected: false } : s));
   });
 
   const slotsFull = (status?.skillSlotDTO?.length ?? 0) >= (status?.maxSkillSlots ?? Infinity);
@@ -745,7 +761,9 @@ export default function GamePage() {
                   onClick={() => pickEncounter(i)}>
                   <span className="choice-num">{faction ? <Px s={faction.icon} size={32} /> : i + 1}</span>
                   <span className="choice-body">
-                    {faction && <span className="choice-faction">{faction.label}</span>}
+                    {faction && (
+                      <span className="choice-faction">{faction.label}<UncollectedMark show={encounter.uncollected?.[i]} /></span>
+                    )}
                     {choice}
                   </span>
                 </button>
@@ -781,7 +799,7 @@ export default function GamePage() {
                 title={s.description}
                 onClick={() => acquireSkill({ source: 'REWARD', skillId: s.skillId, name: s.name, description: s.description })}>
                 <span className="card-icon"><PixelSprite sprite={skillSprite(s)} size={48} /></span>
-                <span className="reward-kind">{rarityKind('스킬', s.rarity)}</span>
+                <span className="reward-kind">{rarityKind('스킬', s.rarity)}<UncollectedMark show={reward.uncollectedSkillIds?.includes(s.skillId)} /></span>
                 <span className="reward-name">{s.name}</span>
                 <span className="reward-desc">{s.description}</span>
               </button>
@@ -790,7 +808,7 @@ export default function GamePage() {
               <button key={`r-${r.relicId}`} className={`reward-card ${rarityClass(r.rarity)}`} disabled={busy}
                 onClick={() => takeReward('RELIC', r.relicId)}>
                 <span className="card-icon"><Px s={relicSprite(r.name)} size={48} /></span>
-                <span className="reward-kind">{rarityKind('유물', r.rarity)}</span>
+                <span className="reward-kind">{rarityKind('유물', r.rarity)}<UncollectedMark show={reward.uncollectedRelicIds?.includes(r.relicId)} /></span>
                 <span className="reward-name">{r.name}</span>
                 <span className="reward-desc">{r.effectDesc}</span>
               </button>
@@ -824,7 +842,7 @@ export default function GamePage() {
               {shop.map((item) => (
                 <div key={`${item.itemType}-${item.itemId}`} className={`shop-card ${rarityClass(item.rarity)} ${item.sold ? 'sold' : ''}`}>
                   <span className="card-icon"><Px s={shopSprite(item.itemType, item.name)} size={48} /></span>
-                  <span className="reward-kind">{rarityKind(shopTypeLabel(item.itemType), item.rarity)}</span>
+                  <span className="reward-kind">{rarityKind(shopTypeLabel(item.itemType), item.rarity)}<UncollectedMark show={item.uncollected} /></span>
                   <span className="reward-name">{item.name}</span>
                   <span className="reward-desc">{item.description}</span>
                   {equipmentCompare(item) && (
@@ -1038,6 +1056,7 @@ export default function GamePage() {
         </Dialog>
       )}
 
+      <FirstGetNotice name={firstGet?.name ?? null} />
       <GuideChat phase={phase} />
     </div>
   );
