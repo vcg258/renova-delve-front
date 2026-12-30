@@ -157,11 +157,20 @@ export function helmetSprite(type: string): SpriteKey {
 function helmetSpriteByName(name: string): SpriteKey {
   if (name.includes('가면')) return 'mask';
   if (name.includes('모자')) return 'helmet:leather';
-  if (name.includes('후드')) return 'helmet:hood';
+  if (name.includes('후드') || name.includes('두건')) return 'helmet:hood';
   return 'helmet';
 }
 
 export function relicSprite(name: string): SpriteKey {
+  if (name.includes('뿔피리')) return 'horn';
+  if (name.includes('칼자루')) return 'brokensword:hilt';
+  if (name.includes('맹세')) return 'brokensword';
+  if (name.includes('이빨')) return 'fang';
+  if (name.includes('동전')) return 'coin';
+  if (name.includes('증표')) return 'skull';
+  if (name.includes('불씨')) return 'flame';
+  if (name.includes('종')) return 'bell';
+  if (name.includes('깃털')) return 'feather:light';
   if (name.includes('핏빛')) return 'ring:blood';
   if (name.includes('반지')) return 'ring';
   if (name.includes('핵')) return 'crystal:core';

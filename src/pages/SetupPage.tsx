@@ -307,7 +307,7 @@ export default function SetupPage() {
               onClick={() => setWeaponId(w.weaponId)} title={w.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={weaponSprite(w.type, w.name)} size={32} /> {w.name}</span>
               <span className="option-desc"><span><Px s="sword" /> 공격 +{w.atkBonus}</span><span className="option-cost">{w.scoreCost}pt</span></span>
-              <TraitLines traits={w.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={w.traits?.filter((t) => t.unique)} setNote={w.setNote} />
             </OptionCard>
         )} />
       </section>
@@ -324,7 +324,7 @@ export default function SetupPage() {
               onClick={() => setArmorId(a.armorId)} title={a.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={armorSprite(a.type)} size={32} /> {a.name}</span>
               <span className="option-desc"><span><Px s="crest:steel" /> 방어 +{a.defBonus}</span><span className="option-cost">{a.scoreCost}pt</span></span>
-              <TraitLines traits={a.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={a.traits?.filter((t) => t.unique)} setNote={a.setNote} />
             </OptionCard>
         )} />
       </section>
@@ -341,7 +341,7 @@ export default function SetupPage() {
               onClick={() => setHelmetId(h.helmetId)} title={h.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={helmetSprite(h.type)} size={32} /> {h.name}</span>
               <span className="option-desc"><span><Px s="heart" /> 체력 +{h.hpBonus}</span><span className="option-cost">{h.scoreCost}pt</span></span>
-              <TraitLines traits={h.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={h.traits?.filter((t) => t.unique)} setNote={h.setNote} />
             </OptionCard>
         )} />
       </section>

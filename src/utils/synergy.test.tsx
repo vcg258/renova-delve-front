@@ -13,6 +13,12 @@ describe('조합 변화', () => {
     expect(synergyChange(status(['휩쓸기 — a']), status(['피의 연계 — b']))).toEqual({ on: ['피의 연계'], off: ['휩쓸기'] });
   });
 
+  it('장비를 갈아입어 달라진 세트 효과도 알린다', () => {
+    const wearing = (setSynergies: string[]) => ({ ...status([]), setSynergies }) as StatusDTO;
+    expect(synergyChange(wearing(['순례자 2세트 — a']), wearing(['마계 군주 2세트 — b'])))
+      .toEqual({ on: ['마계 군주 2세트'], off: ['순례자 2세트'] });
+  });
+
   it('처음 불러왔거나 다른 원정이거나 그대로면 알리지 않는다', () => {
     expect(synergyChange(null, status(['휩쓸기 — a']))).toBeNull();
     expect(synergyChange(status([]), status(['휩쓸기 — a'], 2))).toBeNull();

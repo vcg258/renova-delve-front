@@ -29,6 +29,7 @@ import MissionLine from '../components/MissionLine';
 import FormDialog from '../components/FormDialog';
 import { FirstGetNotice, UncollectedMark } from '../components/CodexMark';
 import SynergyGains, { SynergyLosses } from '../components/SynergyGains';
+import { splitTrait } from '../utils/traits';
 import { synergyChange, synergyLogClass, type SynergyChange } from '../utils/synergy';
 import { AWAKENED_FX, BLOOD_PRICE_FX, REFLECT_FX, awakenedFxTargets, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
 import { useAuth } from '../context/AuthContext';
@@ -867,8 +868,9 @@ export default function GamePage() {
                   {equipmentCompare(item) && (
                     <span className={`equip-compare ${compareTrend(item)}`}>{equipmentCompare(item)}</span>
                   )}
-                  <TraitLines traits={item.traits} />
+                  <TraitLines traits={item.traits} setNote={item.setNote} />
                   {!item.sold && <SynergyGains gains={item.synergyGains} />}
+                  {!item.sold && <SynergyLosses names={item.synergyLosses?.map((text) => splitTrait(text).name)} />}
                   {lostTraits(item).length > 0 && (
                     <span className="trait-loss">바꾸면 사라짐 <TraitLines traits={lostTraits(item)} /></span>
                   )}

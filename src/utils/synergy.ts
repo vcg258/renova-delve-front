@@ -1,9 +1,9 @@
 import type { StatusDTO } from '../api/types';
 import { splitTrait } from './traits';
 
-/** 켜져 있는 조합 (스킬 조합, 유물 조합). 서버가 준 "이름 — 설명" 그대로 */
+/** 켜져 있는 조합 (장비 세트, 스킬 조합, 유물 조합). 서버가 준 "이름 — 설명" 그대로 */
 export function activeSynergies(status: StatusDTO | null): string[] {
-  return [...(status?.skillSynergies ?? []), ...(status?.relicSynergies ?? [])];
+  return [...(status?.setSynergies ?? []), ...(status?.skillSynergies ?? []), ...(status?.relicSynergies ?? [])];
 }
 
 export interface SynergyChange {
