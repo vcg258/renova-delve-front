@@ -2260,3 +2260,11 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .first-get { animation: none; }
 }
+
+/* ===== 조합 표시 (2026-12-30) =====
+   스킬 조합의 파란색을 칩, 카드, 전투 기록에 똑같이 써서 같은 것임을 알게 한다 */
+.trait-lead { color: var(--text-dim); }
+.synergy-gains { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; border-top: 2px solid var(--rare); font-size: 12px; line-height: 1.5; text-align: left; color: var(--text); }
+.synergy-gain b { color: #b9d4ff; font-weight: normal; }
+.synergy-loss { font-size: 12px; color: var(--abyss); }
+.log-line.synergy-log { color: #b9d4ff; }
