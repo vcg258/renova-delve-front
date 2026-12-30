@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByKind, skillKind, WEAPON_KINDS } from './setupSort';
+import { groupByKind, skillKind, WEAPON_KINDS, cheapestUnlocked } from './setupSort';
 import type { Rarity } from '../api/types';
 
 interface Item { name: string; type: string; rarity?: Rarity; cost: number }
@@ -31,5 +31,18 @@ describe('원정 준비 정렬', () => {
     expect(skillKind({ statusEffect: 0, target: 'EnemyAll' })).toBe('ALL');
     expect(skillKind({ statusEffect: 0, target: 'Self' })).toBe('SELF');
     expect(skillKind({ statusEffect: 0, target: 'EnemySingle' })).toBe('SINGLE');
+  });
+});
+
+describe('처음 골라 두는 장비', () => {
+  const gear = [{ id: 7, scoreCost: 0 }, { id: 1, scoreCost: 0 }, { id: 2, scoreCost: 100 }];
+
+  it('잠긴 장비는 비용이 0으로 와도 고르지 않는다', () => {
+    expect(cheapestUnlocked(gear, [7], (g) => g.id)).toBe(1);
+  });
+
+  it('모두 잠겼거나 비었으면 고르지 않는다', () => {
+    expect(cheapestUnlocked(gear, [7, 1, 2], (g) => g.id)).toBeNull();
+    expect(cheapestUnlocked([], undefined, (g: { id: number; scoreCost: number }) => g.id)).toBeNull();
   });
 });

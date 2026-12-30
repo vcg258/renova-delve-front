@@ -13,7 +13,7 @@ import OriginPicker, { originBudgetBonus } from '../components/OriginPicker';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
 import { rarityClass } from '../utils/rarity';
-import { ARMOR_KINDS, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup } from '../utils/setupSort';
+import { ARMOR_KINDS, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup, cheapestUnlocked } from '../utils/setupSort';
 
 const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
   { value: 'EASY', label: '쉬움', desc: '보상 0.7배, 랭킹에 오르지 않음' },
@@ -188,9 +188,9 @@ export default function SetupPage() {
       .then((opts) => {
         setOptions(opts);
         // 기본(0포인트) 장비 자동 선택
-        setWeaponId(opts.weapons.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.weapons[0])?.weaponId ?? null);
-        setArmorId(opts.armors.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.armors[0])?.armorId ?? null);
-        setHelmetId(opts.helmets.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.helmets[0])?.helmetId ?? null);
+        setWeaponId(cheapestUnlocked(opts.weapons, opts.locked?.weapons, (g) => g.weaponId));
+        setArmorId(cheapestUnlocked(opts.armors, opts.locked?.armors, (g) => g.armorId));
+        setHelmetId(cheapestUnlocked(opts.helmets, opts.locked?.helmets, (g) => g.helmetId));
       })
       .catch((err) => setError(errorMessage(err)));
     // 망령 안내는 부가 정보라 실패해도 원정 준비는 그대로 진행한다
