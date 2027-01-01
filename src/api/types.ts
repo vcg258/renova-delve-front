@@ -263,7 +263,7 @@ export interface StatusDTO {
   relicSynergies?: string[]; // 발동 중인 유물 조합 시너지 ("이름 — 설명")
   skillSynergies?: string[]; // 발동 중인 스킬 조합 시너지 ("이름 — 설명")
   setSynergies?: string[];   // 켜진 장비 세트 효과 ("이름 n세트 — 효과")
-  skillSynergyLosses?: Record<number, string[]>; // 슬롯 ID별로 버리면 꺼지는 스킬 조합 이름
+  skillSynergyLosses?: Record<number, string[]>; // 슬롯 ID별로 버리면 꺼지는 스킬 조합 ("이름 — 설명")
   maxSkillSlots: number;    // 스킬 슬롯 상한. 가득 차면 새 스킬은 기존 스킬과 교체한다
   minSlotsToDropBasic: number; // 기본 공격을 버리거나 바꿀 수 있는 최소 스킬 수 (서버 규칙 값)
   bloodPrice?: number | null; // 마계화일 때 쿨타임이 남은 스킬을 쓰는 데 치를 HP (아니면 없음)

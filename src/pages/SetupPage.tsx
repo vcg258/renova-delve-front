@@ -13,7 +13,7 @@ import OriginPicker, { originBudgetBonus } from '../components/OriginPicker';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
 import { rarityClass } from '../utils/rarity';
-import { ARMOR_KINDS, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup, cheapestUnlocked } from '../utils/setupSort';
+import { ARMOR_KINDS, cheapestUnlocked, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup } from '../utils/setupSort';
 
 const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
   { value: 'EASY', label: '쉬움', desc: '보상 0.7배, 랭킹에 오르지 않음' },

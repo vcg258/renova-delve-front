@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { StatusDTO } from '../api/types';
 import { FirstGetNotice } from '../components/CodexMark';
-import SynergyGains from '../components/SynergyGains';
+import SynergyGains, { SynergyLosses } from '../components/SynergyGains';
 import { synergyChange, synergyLogClass } from './synergy';
 
 const status = (skillSynergies: string[], gameStateId = 1) =>
@@ -38,6 +38,11 @@ describe('조합 표시', () => {
     expect(html).toContain('출혈 피해 +50%');
     expect(html).not.toContain('2개 이상');
     expect(renderToStaticMarkup(<SynergyGains gains={[]} />)).toBe('');
+  });
+
+  it('버리거나 바꾸면 꺼지는 조합은 이름만 적는다', () => {
+    expect(renderToStaticMarkup(<SynergyLosses losses={['휩쓸기 — a', '피의 연계 — b']} />)).toContain('휩쓸기, 피의 연계 꺼짐');
+    expect(renderToStaticMarkup(<SynergyLosses losses={[]} />)).toBe('');
   });
 
   it('최초 획득과 조합 변화를 한 안내에 함께 담는다', () => {
