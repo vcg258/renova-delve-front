@@ -4,7 +4,7 @@ import Px from './Px';
 import HoverTip from './HoverTip';
 import { FORM_LOOK } from '../utils/forms';
 import { relicSprite } from '../utils/sprites';
-import { buildTraits, foldTraits, traitKindLabel } from '../utils/traits';
+import { buildTraits, foldTraits, traitKindLabel, type Trait } from '../utils/traits';
 
 const DIFFICULTY_LABEL: Record<string, string> = {
   EASY: '쉬움', NORMAL: '보통', HARD: '어려움', HELL: '지옥',
@@ -44,6 +44,21 @@ function FactionTip({ info, score, activeTier }: { info: FactionInfo | undefined
   );
 }
 
+/** 이름만 적힌 칩. 종류와 설명은 말풍선에 있다 */
+function TraitChip({ trait }: { trait: Trait }) {
+  return (
+    <HoverTip className={`trait-chip ${trait.kind}`} tip={
+      <>
+        <strong className="tip-title">{trait.name}</strong>
+        <span className="tip-kind">{traitKindLabel(trait.kind)}</span>
+        <span className="tip-text">{trait.detail}</span>
+      </>
+    }>
+      {trait.name}
+    </HoverTip>
+  );
+}
+
 /**
  * 게임 상단 상태 바: HP / 레벨 / 골드 / 점수 / 진행도 + 성향 + 서약·조합 시너지
  */
@@ -56,7 +71,9 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
   const expPercent = c ? Math.max(0, Math.min(100, (c.currentExp / expNeed) * 100)) : 0;
   const relics = status.relicInventoryDTO ?? [];
   const alignment = status.alignment;
-  const traits = buildTraits(status.pacts, status.relicSynergies, status.skillSynergies);
+  const traits = buildTraits(status.pacts);
+  // 켜진 조합은 접지 않는다. 접으면 조합이 켜졌는지 알 수 없다
+  const synergies = buildTraits([], status.relicSynergies, status.skillSynergies).reverse();
   const { visible, hidden } = foldTraits(traits, TRAIT_LIMIT, expanded);
   const blessingName = alignment?.blessing?.split(' — ')[0];
   const blessingDetail = alignment?.blessing?.split(' — ').slice(1).join(' — ');
@@ -133,7 +150,7 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
       </div>
 
       {/* 성향, 서약, 조합 시너지를 한 판에 모은다. 줄마다 따로 여백을 잡으면 칩이 늘 때 서로 겹친다 */}
-      {(alignment || traits.length > 0 || status.contract || status.kingdom) && (
+      {(alignment || traits.length > 0 || synergies.length > 0 || status.contract || status.kingdom) && (
         <div className="trait-panel">
           {/* 성향: 조우에서 어느 세력의 방식을 택해 왔는가. 마우스를 올리면 세력 설명이 펼쳐진다 */}
           {alignment && (
@@ -210,20 +227,18 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
             </div>
           )}
 
-          {/* 서약 / 유물 조합 / 스킬 조합: 이름만 칩으로, 설명은 말풍선으로. 많으면 접는다 */}
+          {/* 켜진 스킬 조합과 유물 조합: 이름만 칩으로, 설명은 말풍선으로 */}
+          {synergies.length > 0 && (
+            <div className="trait-row">
+              <span className="trait-lead">켜진 조합</span>
+              {synergies.map((t) => <TraitChip key={`${t.kind}-${t.name}`} trait={t} />)}
+            </div>
+          )}
+
+          {/* 서약: 많으면 접는다 */}
           {traits.length > 0 && (
             <div className="trait-row">
-              {visible.map((t) => (
-                <HoverTip key={`${t.kind}-${t.name}`} className={`trait-chip ${t.kind}`} tip={
-                  <>
-                    <strong className="tip-title">{t.name}</strong>
-                    <span className="tip-kind">{traitKindLabel(t.kind)}</span>
-                    <span className="tip-text">{t.detail}</span>
-                  </>
-                }>
-                  {t.name}
-                </HoverTip>
-              ))}
+              {visible.map((t) => <TraitChip key={`${t.kind}-${t.name}`} trait={t} />)}
               {(hidden > 0 || expanded) && (
                 <button className="trait-more" onClick={() => setExpanded((v) => !v)}>
                   {expanded ? '접기' : `+${hidden} 더 보기`}

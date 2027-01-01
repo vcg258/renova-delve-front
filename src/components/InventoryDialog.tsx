@@ -5,6 +5,8 @@ import Dialog from './Dialog';
 import PixelSprite from './PixelSprite';
 import Px from './Px';
 import TraitLines from './TraitLines';
+import { activeSynergies } from '../utils/synergy';
+import { splitTrait } from '../utils/traits';
 
 const RARITY_LABEL: Record<string, string> = { COMMON: '흔한 유물', RARE: '희귀한 유물', EPIC: '전설의 유물' };
 
@@ -18,6 +20,8 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
   const skills = status.skillSlotDTO ?? [];
   const relics = status.relicInventoryDTO ?? [];
   const consumables = groupConsumables(status.consumableInventoryDTO ?? []);
+
+  const synergies = activeSynergies(status).map(splitTrait);
 
   const gear = [
     {
@@ -66,6 +70,18 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="inventory-section">
+          <h4>켜진 조합 {synergies.length}개</h4>
+          {synergies.length === 0
+            ? <p className="dim small">켜진 조합이 없다. 상점과 전리품 카드에 "켜짐"이 적힌 스킬이나 유물을 고르면 켜진다.</p> : (
+            <ul className="inventory-list wide">
+              {synergies.map(({ name, detail }) => (
+                <li key={name}><b>{name}</b><span className="inventory-desc small">{detail}</span></li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="inventory-section">

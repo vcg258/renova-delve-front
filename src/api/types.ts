@@ -259,6 +259,7 @@ export interface StatusDTO {
   skillSlotDTO: SkillSlotDTO[];
   relicSynergies?: string[]; // 발동 중인 유물 조합 시너지 ("이름 — 설명")
   skillSynergies?: string[]; // 발동 중인 스킬 조합 시너지 ("이름 — 설명")
+  skillSynergyLosses?: Record<number, string[]>; // 슬롯 ID별로 버리면 꺼지는 스킬 조합 이름
   maxSkillSlots: number;    // 스킬 슬롯 상한. 가득 차면 새 스킬은 기존 스킬과 교체한다
   minSlotsToDropBasic: number; // 기본 공격을 버리거나 바꿀 수 있는 최소 스킬 수 (서버 규칙 값)
   bloodPrice?: number | null; // 마계화일 때 쿨타임이 남은 스킬을 쓰는 데 치를 HP (아니면 없음)
@@ -376,6 +377,8 @@ export interface RewardView {
   consumables: ConsumableDTO[];
   uncollectedSkillIds?: number[]; // 후보 중 도감에 없는 스킬
   uncollectedRelicIds?: number[]; // 후보 중 도감에 없는 유물
+  skillSynergyGains?: Record<number, string[]>; // 스킬 ID별로 배우면 켜지는 조합
+  relicSynergyGains?: Record<number, string[]>; // 유물 ID별로 얻으면 켜지는 조합
 }
 
 export interface ShopItem {
@@ -391,6 +394,7 @@ export interface ShopItem {
   currentTraits?: EquipmentTrait[] | null; // 지금 착용 중인 같은 부위 장비의 특색
   rarity?: Rarity | null;       // 등급 (소모품은 null)
   uncollected?: boolean;        // 도감에 없는 장비·스킬·유물
+  synergyGains?: string[];      // 사면 켜지는 스킬·유물 조합
 }
 
 export interface GameSummary {
