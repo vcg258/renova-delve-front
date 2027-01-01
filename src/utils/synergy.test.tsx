@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { StatusDTO } from '../api/types';
 import { FirstGetNotice } from '../components/CodexMark';
-import SynergyGains from '../components/SynergyGains';
+import SynergyGains, { SynergyLosses } from '../components/SynergyGains';
 import { synergyChange, synergyLogClass } from './synergy';
 
 const status = (skillSynergies: string[], gameStateId = 1) =>
@@ -11,6 +11,12 @@ const status = (skillSynergies: string[], gameStateId = 1) =>
 describe('조합 변화', () => {
   it('스킬을 배우거나 바꾸면 켜진 조합과 꺼진 조합의 이름을 준다', () => {
     expect(synergyChange(status(['휩쓸기 — a']), status(['피의 연계 — b']))).toEqual({ on: ['피의 연계'], off: ['휩쓸기'] });
+  });
+
+  it('장비를 갈아입어 달라진 세트 효과도 알린다', () => {
+    const wearing = (setSynergies: string[]) => ({ ...status([]), setSynergies }) as StatusDTO;
+    expect(synergyChange(wearing(['순례자 2세트 — a']), wearing(['마계 군주 2세트 — b'])))
+      .toEqual({ on: ['마계 군주 2세트'], off: ['순례자 2세트'] });
   });
 
   it('처음 불러왔거나 다른 원정이거나 그대로면 알리지 않는다', () => {
@@ -32,6 +38,11 @@ describe('조합 표시', () => {
     expect(html).toContain('출혈 피해 +50%');
     expect(html).not.toContain('2개 이상');
     expect(renderToStaticMarkup(<SynergyGains gains={[]} />)).toBe('');
+  });
+
+  it('버리거나 바꾸면 꺼지는 조합은 이름만 적는다', () => {
+    expect(renderToStaticMarkup(<SynergyLosses losses={['휩쓸기 — a', '피의 연계 — b']} />)).toContain('휩쓸기, 피의 연계 꺼짐');
+    expect(renderToStaticMarkup(<SynergyLosses losses={[]} />)).toBe('');
   });
 
   it('최초 획득과 조합 변화를 한 안내에 함께 담는다', () => {

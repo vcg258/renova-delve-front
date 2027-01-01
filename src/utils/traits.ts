@@ -3,7 +3,7 @@
  * 서버는 "이름 — 설명" 한 줄로 내려주고, 화면은 이름만 칩에 쓰고 설명은 말풍선에 넣는다.
  */
 
-export type TraitKind = 'pact' | 'relic' | 'skill';
+export type TraitKind = 'pact' | 'relic' | 'skill' | 'set';
 
 export interface Trait {
   kind: TraitKind;
@@ -11,7 +11,7 @@ export interface Trait {
   detail: string;
 }
 
-const KIND_LABEL: Record<TraitKind, string> = { pact: '서약', relic: '유물 조합', skill: '스킬 조합' };
+const KIND_LABEL: Record<TraitKind, string> = { pact: '서약', relic: '유물 조합', skill: '스킬 조합', set: '장비 세트' };
 
 export function traitKindLabel(kind: TraitKind): string {
   return KIND_LABEL[kind];
@@ -24,7 +24,7 @@ export function splitTrait(text: string): { name: string; detail: string } {
   return { name: text.slice(0, at).trim(), detail: text.slice(at + 3).trim() };
 }
 
-export function buildTraits(pacts: string[] = [], relicSynergies: string[] = [], skillSynergies: string[] = []): Trait[] {
+export function buildTraits(pacts: string[] = [], relicSynergies: string[] = [], skillSynergies: string[] = [], setSynergies: string[] = []): Trait[] {
   const toTraits = (kind: TraitKind, texts: string[], fallback: string): Trait[] =>
     texts.map((text) => {
       const { name, detail } = splitTrait(text);
@@ -34,6 +34,7 @@ export function buildTraits(pacts: string[] = [], relicSynergies: string[] = [],
     ...toTraits('pact', pacts, '스스로 건 제약. 제약마다 점수 보너스가 붙는다.'),
     ...toTraits('relic', relicSynergies, ''),
     ...toTraits('skill', skillSynergies, ''),
+    ...toTraits('set', setSynergies, ''),
   ];
 }
 

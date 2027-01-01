@@ -71,6 +71,8 @@ describe('장비 · 유물 · 소모품', () => {
   it('유물은 이름으로 고른다', () => {
     expect(relicSprite('핏빛 반지')).toBe('ring:blood'); // '반지'보다 먼저
     expect(relicSprite('심연의 핵')).toBe('crystal:core');
+    expect(relicSprite('부러진 맹세')).toBe('brokensword');
+    expect(relicSprite('심판의 깃털')).toBe('feather:light');
     expect(relicSprite('수호자의 문장')).toBe('crest');
     expect(relicSprite('고대의 부적')).toBe('amulet');
   });
@@ -132,7 +134,7 @@ describe('매칭 결과는 모두 sprites.json에 있는 그림이다', () => {
     ...['SWORD', 'DAGGER', 'BLUNT', 'STAFF'].map((t) => weaponSprite(t)), weaponSprite('STAFF', '멸망의 지팡이'),
     ...['LEATHER', 'CHAIN', 'METAL', 'X'].map(armorSprite),
     ...['MASK', 'LEATHER', 'CLOTH', 'X'].map(helmetSprite),
-    ...['핏빛 반지', '반지', '심연의 핵', '수정', '문장', '눈', '부적'].map(relicSprite),
+    ...['핏빛 반지', '반지', '심연의 핵', '수정', '문장', '눈', '부적', '뿔피리', '칼자루', '맹세', '이빨', '동전', '증표', '불씨', '종', '깃털'].map(relicSprite),
     ...['ATTACK', 'DEFENCE', 'RELEASE', 'DAMAGE', 'RESURRECTION', 'HEAL'].map((t) => consumableSprite(t)),
     shopSprite('SKILL', '없는 스킬'), shopSprite('???', '무언가'),
   ]);

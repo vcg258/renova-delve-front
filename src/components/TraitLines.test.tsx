@@ -16,6 +16,11 @@ describe('장비 특색 표시', () => {
     expect(html.match(/gear-trait unique/g)).toHaveLength(1);
   });
 
+  it('세트 이름과 효과를 마지막 줄에 적는다', () => {
+    const html = renderToStaticMarkup(<TraitLines traits={null} setNote="순례자 세트 — 2개 회복, 3개 골드" />);
+    expect(html).toContain('<b>순례자 세트</b> 2개 회복, 3개 골드');
+  });
+
   it('특색이 없거나 예전 서버라 값이 없으면 아무것도 그리지 않는다', () => {
     expect(renderToStaticMarkup(<TraitLines traits={[]} />)).toBe('');
     expect(renderToStaticMarkup(<TraitLines traits={undefined} />)).toBe('');

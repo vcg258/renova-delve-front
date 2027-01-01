@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   abandonGame, breakContract, buyItem, chooseEncounter, chooseRest, discardSkill, fleeBattle, getBattleKeywords, getCurrentGame,
   getShop, guardTurn,
-  leaveShop, nextNode, passTurn, rerollShop, selectReward, useConsumable, useSkill,
+  leaveShop, nextNode, passTurn, rerollShop, selectReward, useConsumable, useSkill, fetchSwapLosses,
 } from '../api/game';
 import { errorMessage } from '../api/client';
 import type {
@@ -28,6 +28,7 @@ import PrologueDialog from '../components/PrologueDialog';
 import MissionLine from '../components/MissionLine';
 import FormDialog from '../components/FormDialog';
 import { FirstGetNotice, UncollectedMark } from '../components/CodexMark';
+import GearLosses from '../components/GearLosses';
 import SynergyGains, { SynergyLosses } from '../components/SynergyGains';
 import { synergyChange, synergyLogClass, type SynergyChange } from '../utils/synergy';
 import { AWAKENED_FX, BLOOD_PRICE_FX, REFLECT_FX, awakenedFxTargets, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
@@ -127,6 +128,7 @@ export default function GamePage() {
   const [contractNote, setContractNote] = useState<string | null>(null);
   // 스킬 슬롯이 가득 찼을 때: 버릴 스킬을 고르는 중인 새 스킬
   const [pendingSkill, setPendingSkill] = useState<PendingSkill | null>(null);
+  const [swapLosses, setSwapLosses] = useState<Record<number, string[]>>({}); // 슬롯 ID별로 바꾸면 꺼지는 조합
   const [discardSlotId, setDiscardSlotId] = useState<number | null>(null);
   // 스킬 정리 창 / 되돌릴 수 없는 행동(도망, 원정 포기, 스킬 버리기)의 확인 창
   const [managingSkills, setManagingSkills] = useState(false);
@@ -536,6 +538,9 @@ export default function GamePage() {
     if (slotsFull) {
       setDiscardSlotId(null);
       setPendingSkill(pending);
+      setSwapLosses({});
+      // 부가 정보라 실패해도 교체는 그대로 진행한다
+      fetchSwapLosses(pending.skillId).then(setSwapLosses).catch(() => {});
       return;
     }
     if (pending.source === 'REWARD') takeReward('SKILL', pending.skillId);
@@ -867,11 +872,9 @@ export default function GamePage() {
                   {equipmentCompare(item) && (
                     <span className={`equip-compare ${compareTrend(item)}`}>{equipmentCompare(item)}</span>
                   )}
-                  <TraitLines traits={item.traits} />
-                  {!item.sold && <SynergyGains gains={item.synergyGains} />}
-                  {lostTraits(item).length > 0 && (
-                    <span className="trait-loss">바꾸면 사라짐 <TraitLines traits={lostTraits(item)} /></span>
-                  )}
+                  <TraitLines traits={item.traits} setNote={item.setNote} />
+                  {!item.sold && <SynergyGains gains={item.synergyGains} isSet={item.setNote != null} />}
+                  {!item.sold && <GearLosses traits={lostTraits(item)} sets={item.synergyLosses} />}
                   <button className="buy-btn"
                     disabled={busy || item.sold || status.stateDTO.gold < item.price}
                     onClick={() => item.itemType === 'SKILL'
@@ -994,7 +997,7 @@ export default function GamePage() {
                     <span className="skill-meta">
                       {slot.skill.target === 'EnemyAll' ? '전체 공격' : '단일 공격'}, 쿨타임 {slot.skill.cooldown}턴
                     </span>
-                    <SynergyLosses names={status.skillSynergyLosses?.[slot.slotId]} />
+                    <SynergyLosses losses={status.skillSynergyLosses?.[slot.slotId]} />
                     {blocked
                       ? <span className="swap-blocked">{blocked}</span>
                       : (
@@ -1046,7 +1049,7 @@ export default function GamePage() {
                   <span className="skill-meta">
                     {slot.skill.target === 'EnemyAll' ? '전체 공격' : '단일 공격'}, 쿨타임 {slot.skill.cooldown}턴
                   </span>
-                  <SynergyLosses names={status.skillSynergyLosses?.[slot.slotId]} />
+                  <SynergyLosses losses={swapLosses[slot.slotId]} />
                 </button>
                 );
               })}

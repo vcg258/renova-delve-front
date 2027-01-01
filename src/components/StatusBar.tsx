@@ -73,7 +73,7 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
   const alignment = status.alignment;
   const traits = buildTraits(status.pacts);
   // 켜진 조합은 접지 않는다. 접으면 조합이 켜졌는지 알 수 없다
-  const synergies = buildTraits([], status.relicSynergies, status.skillSynergies).reverse();
+  const synergies = buildTraits([], status.relicSynergies, status.skillSynergies, status.setSynergies).reverse();
   const { visible, hidden } = foldTraits(traits, TRAIT_LIMIT, expanded);
   const blessingName = alignment?.blessing?.split(' — ')[0];
   const blessingDetail = alignment?.blessing?.split(' — ').slice(1).join(' — ');
@@ -227,7 +227,7 @@ export default function StatusBar({ status }: { status: StatusDTO }) {
             </div>
           )}
 
-          {/* 켜진 스킬 조합과 유물 조합: 이름만 칩으로, 설명은 말풍선으로 */}
+          {/* 켜진 장비 세트, 스킬 조합, 유물 조합: 이름만 칩으로, 설명은 말풍선으로 */}
           {synergies.length > 0 && (
             <div className="trait-row">
               <span className="trait-lead">켜진 조합</span>
