@@ -13,7 +13,7 @@ import OriginPicker, { originBudgetBonus } from '../components/OriginPicker';
 import { armorSprite, helmetSprite, relicSprite, skillSprite, weaponSprite } from '../utils/sprites';
 import { isBasicSkill } from '../utils/skills';
 import { rarityClass } from '../utils/rarity';
-import { ARMOR_KINDS, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup } from '../utils/setupSort';
+import { ARMOR_KINDS, cheapestUnlocked, groupByKind, HELMET_KINDS, RELIC_KINDS, SKILL_KINDS, skillKind, WEAPON_KINDS, type KindGroup } from '../utils/setupSort';
 
 const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
   { value: 'EASY', label: '쉬움', desc: '보상 0.7배, 랭킹에 오르지 않음' },
@@ -188,9 +188,9 @@ export default function SetupPage() {
       .then((opts) => {
         setOptions(opts);
         // 기본(0포인트) 장비 자동 선택
-        setWeaponId(opts.weapons.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.weapons[0])?.weaponId ?? null);
-        setArmorId(opts.armors.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.armors[0])?.armorId ?? null);
-        setHelmetId(opts.helmets.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b), opts.helmets[0])?.helmetId ?? null);
+        setWeaponId(cheapestUnlocked(opts.weapons, opts.locked?.weapons, (g) => g.weaponId));
+        setArmorId(cheapestUnlocked(opts.armors, opts.locked?.armors, (g) => g.armorId));
+        setHelmetId(cheapestUnlocked(opts.helmets, opts.locked?.helmets, (g) => g.helmetId));
       })
       .catch((err) => setError(errorMessage(err)));
     // 망령 안내는 부가 정보라 실패해도 원정 준비는 그대로 진행한다
@@ -307,7 +307,7 @@ export default function SetupPage() {
               onClick={() => setWeaponId(w.weaponId)} title={w.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={weaponSprite(w.type, w.name)} size={32} /> {w.name}</span>
               <span className="option-desc"><span><Px s="sword" /> 공격 +{w.atkBonus}</span><span className="option-cost">{w.scoreCost}pt</span></span>
-              <TraitLines traits={w.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={w.traits?.filter((t) => t.unique)} setNote={w.setNote} />
             </OptionCard>
         )} />
       </section>
@@ -324,7 +324,7 @@ export default function SetupPage() {
               onClick={() => setArmorId(a.armorId)} title={a.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={armorSprite(a.type)} size={32} /> {a.name}</span>
               <span className="option-desc"><span><Px s="crest:steel" /> 방어 +{a.defBonus}</span><span className="option-cost">{a.scoreCost}pt</span></span>
-              <TraitLines traits={a.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={a.traits?.filter((t) => t.unique)} setNote={a.setNote} />
             </OptionCard>
         )} />
       </section>
@@ -341,7 +341,7 @@ export default function SetupPage() {
               onClick={() => setHelmetId(h.helmetId)} title={h.description}>
               <span className="option-name with-sprite"><PixelSprite sprite={helmetSprite(h.type)} size={32} /> {h.name}</span>
               <span className="option-desc"><span><Px s="heart" /> 체력 +{h.hpBonus}</span><span className="option-cost">{h.scoreCost}pt</span></span>
-              <TraitLines traits={h.traits?.filter((t) => t.unique)} />
+              <TraitLines traits={h.traits?.filter((t) => t.unique)} setNote={h.setNote} />
             </OptionCard>
         )} />
       </section>

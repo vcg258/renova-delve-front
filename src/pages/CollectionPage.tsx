@@ -15,6 +15,7 @@ interface Entry {
   name: string;
   desc: string;
   traits?: EquipmentTrait[] | null;
+  setNote?: string | null;
 }
 
 /**
@@ -51,16 +52,16 @@ export default function CollectionPage() {
         <div className="collection-sections">
           <p className="dim small">
             {total > 0 && <strong className="codex-rate">수집률 {Math.round((owned / total) * 100)}% ({owned} / {total}). </strong>}
-            도감에 등록한 항목 1종마다 다음 원정의 스타팅 포인트가 5씩 늘어납니다. (최대 +200)
+            도감에 등록한 항목이 늘수록 다음 원정의 스타팅 포인트도 늘어납니다.
           </p>
           <Section title="무기" icon="sword" total={totals?.weapon} items={data.weaponDTO.map((e) => ({
-            id: e.collectionId, sprite: weaponSprite(e.weapon.type, e.weapon.name), name: e.weapon.name, desc: e.weapon.description, traits: e.weapon.traits,
+            id: e.collectionId, sprite: weaponSprite(e.weapon.type, e.weapon.name), name: e.weapon.name, desc: e.weapon.description, traits: e.weapon.traits, setNote: e.weapon.setNote,
           }))} />
           <Section title="갑옷" icon="armor:chain" total={totals?.armor} items={data.armorDTO.map((e) => ({
-            id: e.collectionId, sprite: armorSprite(e.armor.type), name: e.armor.name, desc: e.armor.description, traits: e.armor.traits,
+            id: e.collectionId, sprite: armorSprite(e.armor.type), name: e.armor.name, desc: e.armor.description, traits: e.armor.traits, setNote: e.armor.setNote,
           }))} />
           <Section title="투구" icon="helmet" total={totals?.helmet} items={data.helmetDTO.map((e) => ({
-            id: e.collectionId, sprite: helmetSprite(e.helmet.type), name: e.helmet.name, desc: e.helmet.description, traits: e.helmet.traits,
+            id: e.collectionId, sprite: helmetSprite(e.helmet.type), name: e.helmet.name, desc: e.helmet.description, traits: e.helmet.traits, setNote: e.helmet.setNote,
           }))} />
           <Section title="스킬" icon="scroll" total={totals?.skill} items={data.skillDTO.map((e) => ({
             id: e.collectionId, sprite: skillSprite(e.skill), name: e.skill.name, desc: e.skill.description,
@@ -98,7 +99,7 @@ function Section({ title, icon, items, total }: { title: string; icon: SpriteKey
             <div key={item.id} className="option-card static">
               <span className="option-name with-sprite"><PixelSprite sprite={item.sprite} size={32} /> {item.name}</span>
               <span className="option-desc">{item.desc}</span>
-              <TraitLines traits={item.traits} />
+              <TraitLines traits={item.traits} setNote={item.setNote} />
             </div>
           ))}
           {Array.from({ length: unknown }, (_, i) => (

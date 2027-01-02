@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   abandonGame, breakContract, buyItem, chooseEncounter, chooseRest, discardSkill, fleeBattle, getBattleKeywords, getCurrentGame,
   getShop, guardTurn,
-  leaveShop, nextNode, passTurn, rerollShop, selectReward, useConsumable, useSkill,
+  leaveShop, nextNode, passTurn, rerollShop, selectReward, useConsumable, useSkill, fetchSwapLosses,
 } from '../api/game';
 import { errorMessage } from '../api/client';
 import type {
@@ -28,6 +28,9 @@ import PrologueDialog from '../components/PrologueDialog';
 import MissionLine from '../components/MissionLine';
 import FormDialog from '../components/FormDialog';
 import { FirstGetNotice, UncollectedMark } from '../components/CodexMark';
+import GearLosses from '../components/GearLosses';
+import SynergyGains, { SynergyLosses } from '../components/SynergyGains';
+import { synergyChange, synergyLogClass, type SynergyChange } from '../utils/synergy';
 import { AWAKENED_FX, BLOOD_PRICE_FX, REFLECT_FX, awakenedFxTargets, formLogClass, newForm, reflectedKeys, slotUse } from '../utils/forms';
 import { useAuth } from '../context/AuthContext';
 import { markTutorialSeen } from '../api/auth';
@@ -125,6 +128,7 @@ export default function GamePage() {
   const [contractNote, setContractNote] = useState<string | null>(null);
   // 스킬 슬롯이 가득 찼을 때: 버릴 스킬을 고르는 중인 새 스킬
   const [pendingSkill, setPendingSkill] = useState<PendingSkill | null>(null);
+  const [swapLosses, setSwapLosses] = useState<Record<number, string[]>>({}); // 슬롯 ID별로 바꾸면 꺼지는 조합
   const [discardSlotId, setDiscardSlotId] = useState<number | null>(null);
   // 스킬 정리 창 / 되돌릴 수 없는 행동(도망, 원정 포기, 스킬 버리기)의 확인 창
   const [managingSkills, setManagingSkills] = useState(false);
@@ -194,6 +198,21 @@ export default function GamePage() {
     const timer = setTimeout(() => setFirstGet(null), FIRST_GET_MS);
     return () => clearTimeout(timer);
   }, [firstGet]);
+  // 스킬이나 유물이 바뀌어 켜지거나 꺼진 조합을 잠깐 알린다
+  const [synergyNotice, setSynergyNotice] = useState<SynergyChange | null>(null);
+  const prevStatusRef = useRef<StatusDTO | null>(null);
+
+  useEffect(() => {
+    const change = synergyChange(prevStatusRef.current, status);
+    prevStatusRef.current = status;
+    if (change) setSynergyNotice(change);
+  }, [status]);
+
+  useEffect(() => {
+    if (!synergyNotice) return;
+    const timer = setTimeout(() => setSynergyNotice(null), FIRST_GET_MS);
+    return () => clearTimeout(timer);
+  }, [synergyNotice]);
   const damageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fxSeqRef = useRef(0);
 
@@ -519,6 +538,9 @@ export default function GamePage() {
     if (slotsFull) {
       setDiscardSlotId(null);
       setPendingSkill(pending);
+      setSwapLosses({});
+      // 부가 정보라 실패해도 교체는 그대로 진행한다
+      fetchSwapLosses(pending.skillId).then(setSwapLosses).catch(() => {});
       return;
     }
     if (pending.source === 'REWARD') takeReward('SKILL', pending.skillId);
@@ -675,7 +697,7 @@ export default function GamePage() {
           <div className="battle-log" ref={logRef} role="log" aria-live="polite">
             {battleLog.length === 0
               ? <span className="dim">적 카드의 예고 행동을 보고 대응하세요. 강공이 예고되면 방어, 방어 태세인 적은 다른 대상을 노리는 것이 유리합니다.</span>
-              : battleLog.map((line, i) => <div key={i} className={`log-line ${formLogClass(line)}`}>{line}</div>)}
+              : battleLog.map((line, i) => <div key={i} className={`log-line ${formLogClass(line)} ${synergyLogClass(line, status)}`}>{line}</div>)}
           </div>
 
           <div className="skill-bar">
@@ -802,6 +824,7 @@ export default function GamePage() {
                 <span className="reward-kind">{rarityKind('스킬', s.rarity)}<UncollectedMark show={reward.uncollectedSkillIds?.includes(s.skillId)} /></span>
                 <span className="reward-name">{s.name}</span>
                 <span className="reward-desc">{s.description}</span>
+                <SynergyGains gains={reward.skillSynergyGains?.[s.skillId]} />
               </button>
             ))}
             {reward.relics.map((r) => (
@@ -811,6 +834,7 @@ export default function GamePage() {
                 <span className="reward-kind">{rarityKind('유물', r.rarity)}<UncollectedMark show={reward.uncollectedRelicIds?.includes(r.relicId)} /></span>
                 <span className="reward-name">{r.name}</span>
                 <span className="reward-desc">{r.effectDesc}</span>
+                <SynergyGains gains={reward.relicSynergyGains?.[r.relicId]} />
               </button>
             ))}
             {reward.consumables.map((c) => (
@@ -848,10 +872,9 @@ export default function GamePage() {
                   {equipmentCompare(item) && (
                     <span className={`equip-compare ${compareTrend(item)}`}>{equipmentCompare(item)}</span>
                   )}
-                  <TraitLines traits={item.traits} />
-                  {lostTraits(item).length > 0 && (
-                    <span className="trait-loss">바꾸면 사라짐 <TraitLines traits={lostTraits(item)} /></span>
-                  )}
+                  <TraitLines traits={item.traits} setNote={item.setNote} />
+                  {!item.sold && <SynergyGains gains={item.synergyGains} isSet={item.setNote != null} />}
+                  {!item.sold && <GearLosses traits={lostTraits(item)} sets={item.synergyLosses} />}
                   <button className="buy-btn"
                     disabled={busy || item.sold || status.stateDTO.gold < item.price}
                     onClick={() => item.itemType === 'SKILL'
@@ -974,6 +997,7 @@ export default function GamePage() {
                     <span className="skill-meta">
                       {slot.skill.target === 'EnemyAll' ? '전체 공격' : '단일 공격'}, 쿨타임 {slot.skill.cooldown}턴
                     </span>
+                    <SynergyLosses losses={status.skillSynergyLosses?.[slot.slotId]} />
                     {blocked
                       ? <span className="swap-blocked">{blocked}</span>
                       : (
@@ -1025,6 +1049,7 @@ export default function GamePage() {
                   <span className="skill-meta">
                     {slot.skill.target === 'EnemyAll' ? '전체 공격' : '단일 공격'}, 쿨타임 {slot.skill.cooldown}턴
                   </span>
+                  <SynergyLosses losses={swapLosses[slot.slotId]} />
                 </button>
                 );
               })}
@@ -1056,7 +1081,7 @@ export default function GamePage() {
         </Dialog>
       )}
 
-      <FirstGetNotice name={firstGet?.name ?? null} />
+      <FirstGetNotice name={firstGet?.name ?? null} synergy={synergyNotice} />
       <GuideChat phase={phase} />
     </div>
   );

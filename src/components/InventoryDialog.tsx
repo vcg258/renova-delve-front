@@ -5,6 +5,8 @@ import Dialog from './Dialog';
 import PixelSprite from './PixelSprite';
 import Px from './Px';
 import TraitLines from './TraitLines';
+import { activeSynergies } from '../utils/synergy';
+import { splitTrait } from '../utils/traits';
 
 const RARITY_LABEL: Record<string, string> = { COMMON: '흔한 유물', RARE: '희귀한 유물', EPIC: '전설의 유물' };
 
@@ -19,20 +21,22 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
   const relics = status.relicInventoryDTO ?? [];
   const consumables = groupConsumables(status.consumableInventoryDTO ?? []);
 
+  const synergies = activeSynergies(status).map(splitTrait);
+
   const gear = [
     {
       part: '무기', stat: '공격',
-      item: equipment?.weapon ? { name: equipment.weapon.name, bonus: equipment.weapon.atkBonus, description: equipment.weapon.description, traits: equipment.weapon.traits,
+      item: equipment?.weapon ? { name: equipment.weapon.name, bonus: equipment.weapon.atkBonus, description: equipment.weapon.description, traits: equipment.weapon.traits, setNote: equipment.weapon.setNote,
         sprite: weaponSprite(equipment.weapon.type, equipment.weapon.name) } : null,
     },
     {
       part: '갑옷', stat: '방어',
-      item: equipment?.armor ? { name: equipment.armor.name, bonus: equipment.armor.defBonus, description: equipment.armor.description, traits: equipment.armor.traits,
+      item: equipment?.armor ? { name: equipment.armor.name, bonus: equipment.armor.defBonus, description: equipment.armor.description, traits: equipment.armor.traits, setNote: equipment.armor.setNote,
         sprite: armorSprite(equipment.armor.type) } : null,
     },
     {
       part: '투구', stat: '최대 체력',
-      item: equipment?.helmet ? { name: equipment.helmet.name, bonus: equipment.helmet.hpBonus, description: equipment.helmet.description, traits: equipment.helmet.traits,
+      item: equipment?.helmet ? { name: equipment.helmet.name, bonus: equipment.helmet.hpBonus, description: equipment.helmet.description, traits: equipment.helmet.traits, setNote: equipment.helmet.setNote,
         sprite: helmetSprite(equipment.helmet.type) } : null,
     },
   ];
@@ -60,12 +64,24 @@ export default function InventoryDialog({ status, onClose }: { status: StatusDTO
                     <span className="inventory-name">{item.name}</span>
                     <span className="inventory-bonus">{stat} +{item.bonus}</span>
                     {item.description && <span className="inventory-desc dim small">{item.description}</span>}
-                    <TraitLines traits={item.traits} />
+                    <TraitLines traits={item.traits} setNote={item.setNote} />
                   </>
                 ) : <span className="dim">비어 있다</span>}
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="inventory-section">
+          <h4>켜진 조합 {synergies.length}개</h4>
+          {synergies.length === 0
+            ? <p className="dim small">켜진 조합이 없다. 상점과 전리품 카드에 "켜짐"이 적힌 것을 고르면 켜진다.</p> : (
+            <ul className="inventory-list wide">
+              {synergies.map(({ name, detail }) => (
+                <li key={name}><b>{name}</b><span className="inventory-desc small">{detail}</span></li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="inventory-section">

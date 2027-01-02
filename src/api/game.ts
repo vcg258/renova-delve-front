@@ -105,6 +105,11 @@ export async function fleeBattle(): Promise<TurnResult> {
   return (await api.post<TurnResult>('/game/battle/flee')).data;
 }
 
+/** 이 스킬과 바꾸면 꺼지는 조합. 슬롯 ID마다 "이름 — 설명" 목록 */
+export async function fetchSwapLosses(skillId: number): Promise<Record<number, string[]>> {
+  return (await api.get<Record<number, string[]>>(`/game/skill/${skillId}/swap-losses`)).data;
+}
+
 /** 스킬 버리기 (전투·조우 중에는 거부된다) */
 export async function discardSkill(slotId: number): Promise<StatusDTO> {
   return (await api.post<StatusDTO>('/game/skill/discard', { slotId })).data;

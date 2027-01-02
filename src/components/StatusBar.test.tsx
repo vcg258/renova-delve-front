@@ -79,12 +79,14 @@ describe('StatusBar', () => {
     expect(html).not.toContain('더 보기');
   });
 
-  it('칩이 많으면 6개만 보이고 나머지는 접힌다', () => {
+  it('서약이 많으면 6개만 보이고 접히지만, 켜진 조합은 접지 않는다', () => {
     const many = Array.from({ length: 9 }, (_, i) => `조합${i} — 설명${i}`);
-    const html = renderToStaticMarkup(<StatusBar status={status({ relicSynergies: many, skillSynergies: ['휩쓸기 — 설명'] })} />);
+    const html = renderToStaticMarkup(<StatusBar status={status({ pacts: many, skillSynergies: ['휩쓸기 — 설명'] })} />);
 
-    expect(html.match(/trait-chip /g)).toHaveLength(6);
-    expect(html).toContain('+4 더 보기');
+    expect(html.match(/trait-chip pact/g)).toHaveLength(6);
+    expect(html).toContain('+3 더 보기');
+    expect(html).toContain('켜진 조합');
+    expect(html).toContain('trait-chip skill');
   });
 
   it('성향 정보가 없는 구버전 응답에서도 깨지지 않는다', () => {

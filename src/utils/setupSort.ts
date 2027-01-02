@@ -58,3 +58,12 @@ export function groupByKind<T>(items: T[], kindOf: (item: T) => string, kinds: R
         rarityRank(rarityOf(a)) - rarityRank(rarityOf(b)) || costOf(a) - costOf(b) || nameOf(a).localeCompare(nameOf(b), 'ko')),
     }));
 }
+
+/**
+ * 처음 골라 둘 장비: 잠기지 않은 것 가운데 가장 싼 것.
+ * 잠긴 장비는 비용이 비어서 오므로 비용만 비교하면 잠긴 것이 골라진다.
+ */
+export function cheapestUnlocked<T extends { scoreCost: number }>(items: T[], locked: number[] | undefined, idOf: (item: T) => number): number | null {
+  const open = items.filter((item) => !locked?.includes(idOf(item)));
+  return open.length === 0 ? null : idOf(open.reduce((a, b) => (a.scoreCost <= b.scoreCost ? a : b)));
+}
